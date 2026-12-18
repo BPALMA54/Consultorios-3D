@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Consultorios 3D · Rapport y encuadre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0d2b55;--navy2:#163d73;--teal:#1f8a83;--teal2:#2fb3a9;--ochre:#d9a23b;--ink:#1d2433;--paper:#f6f3ec;--red:#c0413a;--green:#2e8b57}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:'IBM Plex Sans',system-ui,sans-serif;color:var(--ink);background:#0b1730;-webkit-user-select:none;user-select:none}
+canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font-family:inherit;cursor:pointer}
+input,textarea,select{font-family:inherit;-webkit-user-select:text;user-select:text}
+h1,h2,h3{font-family:'Fraunces',serif;margin:0}
+.hidden{display:none!important}
+#start{position:fixed;inset:0;z-index:30;overflow:auto;background:radial-gradient(1200px 600px at 80% -10%,#1f8a8355,transparent),linear-gradient(160deg,#0d2b55,#0a1f3e 70%);color:#fff;-webkit-user-select:text;user-select:text}
+.st-wrap{max-width:1100px;margin:0 auto;padding:28px 20px 40px}
+.st-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.st-top h1{font-size:clamp(30px,5vw,48px);line-height:1.05}
+.st-top h1 span{color:var(--ochre)}
+.st-sub{opacity:.85;margin-top:8px;font-size:15px;max-width:640px}
+.credit{text-align:right;font-size:13px;opacity:.85;line-height:1.5}
+.st-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px}
+@media(max-width:820px){.st-grid{grid-template-columns:1fr}}
+.card{background:#ffffff12;border:1px solid #ffffff22;border-radius:16px;padding:18px}
+.card h3{font-size:19px;margin-bottom:12px;color:#fff}
+.fld{display:block;margin-bottom:12px}
+.fld span{display:block;font-size:13px;opacity:.85;margin-bottom:5px}
+.fld input,.fld select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font-size:15px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{padding:11px 16px;border-radius:10px;border:0;font-weight:700;font-size:15px}
+.btn.pri{background:var(--ochre);color:#1c1606}
+.btn.sec{background:#ffffff1c;color:#fff;border:1px solid #ffffff33}
+.btn.teal{background:var(--teal);color:#fff}
+.btn.navy{background:var(--navy);color:#fff}
+.btn.ghost{background:transparent;border:1px solid #c9c2b2;color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.colors{display:flex;gap:8px;flex-wrap:wrap}
+.colors button{width:32px;height:32px;border-radius:50%;border:3px solid transparent}
+.colors button.on{border-color:#fff}
+.pillars{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pillar{background:#ffffff10;border-radius:12px;padding:12px;font-size:13.5px;line-height:1.45}
+.pillar b{display:block;font-size:15px;color:var(--ochre);margin-bottom:3px}
+.steps{font-size:13.5px;line-height:1.6;opacity:.92;margin:10px 0 0;padding-left:18px}
+.note{font-size:12.5px;opacity:.75;margin-top:8px}
+#salaInfo{font-size:13px;margin-top:6px;min-height:18px}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+.hud-tl{position:absolute;top:10px;left:10px;background:#0d2b55e6;color:#fff;border-radius:12px;padding:8px 12px;font-size:13px;pointer-events:auto;max-width:60vw}
+.hud-tl b{color:var(--ochre)}
+.hud-tr{position:absolute;top:10px;right:10px;display:flex;gap:6px;pointer-events:auto}
+.hud-tr button{background:#0d2b55e6;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-weight:600;font-size:13px}
+#prompt{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);background:#fffffff2;border-radius:14px;padding:10px 14px;display:flex;gap:12px;align-items:center;pointer-events:auto;box-shadow:0 8px 30px #0006;max-width:92vw}
+#prompt .pt{font-size:14px}
+#prompt .pt b{font-family:'Fraunces',serif;font-size:16px}
+#toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#1d2433f0;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:60;max-width:90vw;text-align:center;transition:opacity .3s;pointer-events:none}
+#joy{position:absolute;left:22px;bottom:22px;width:120px;height:120px;border-radius:50%;background:#ffffff22;border:2px solid #ffffff55;pointer-events:auto;touch-action:none}
+#joyK{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#ffffffaa}
+#roster{position:absolute;top:58px;left:10px;background:#0d2b55cc;color:#fff;border-radius:10px;padding:6px 10px;font-size:12px;line-height:1.5;pointer-events:none;max-width:44vw}
+#roster:empty{display:none}
+#sess{position:fixed;top:0;right:0;bottom:0;width:470px;max-width:100vw;background:var(--paper);z-index:20;display:flex;flex-direction:column;box-shadow:-10px 0 40px #0005;-webkit-user-select:text;user-select:text}
+#sess.wide{width:min(980px,100vw)}
+@media(max-width:760px){#sess,#sess.wide{top:auto;left:0;width:100vw;height:62vh;border-radius:16px 16px 0 0}}
+.s-head{background:var(--navy);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.s-head h2{font-size:18px}
+.s-head small{opacity:.8;font-size:12.5px}
+.s-head button{background:#ffffff1f;color:#fff;border:0;border-radius:8px;padding:6px 10px;font-size:12.5px}
+.meter{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#e9e3d6;font-size:12.5px;font-weight:600}
+.meter .bar{flex:1;height:10px;border-radius:6px;background:#d3cbba;overflow:hidden}
+.meter .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c0413a,#d9a23b,#2e8b57);transition:width .5s}
+.s-body{flex:1;overflow:auto;padding:14px}
+.s-foot{padding:10px 14px;border-top:1px solid #ddd5c4;background:#fbf9f4;max-height:48%;overflow:auto}
+.stepper{display:flex;gap:4px;padding:8px 14px 0;flex-wrap:wrap}
+.stepper span{font-size:11px;padding:3px 7px;border-radius:20px;background:#e3dccd;color:#6b6250;font-weight:600}
+.stepper span.on{background:var(--teal);color:#fff}
+.stepper span.done{background:#cfe7e4;color:#1f6b66}
+.box{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;border:1px solid #e5ddcc;font-size:14px;line-height:1.5}
+.box h4{margin:0 0 6px;font-size:14.5px}
+.mode-grid{display:grid;gap:10px}
+.mode{display:flex;gap:12px;align-items:center;background:#fff;border:2px solid #e5ddcc;border-radius:14px;padding:14px;text-align:left;font-size:14px;line-height:1.4}
+.mode:hover{border-color:var(--teal)}
+.mode .ic{font-size:28px}
+.amb-q{margin-bottom:12px}
+.amb-q .q{font-weight:700;font-size:14px;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid #cfc6b3;background:#fff;border-radius:10px;padding:7px 10px;font-size:13px;text-align:left;line-height:1.3}
+.chip.on{border-color:var(--teal);background:#e4f4f2;font-weight:600}
+.chip.ok{border-color:var(--green);background:#e5f4ea}
+.chip.bad{border-color:var(--red);background:#fbe9e7}
+.fb{font-size:12.5px;margin-top:5px;line-height:1.4}
+.fb.ok{color:var(--green)}.fb.bad{color:var(--red)}
+#log{display:flex;flex-direction:column;gap:8px}
+.msg{max-width:88%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.45}
+.msg.e{align-self:flex-end;background:var(--navy);color:#fff;border-bottom-right-radius:4px}
+.msg.p{align-self:flex-start;background:#fff;border:1px solid #e1d8c6;border-bottom-left-radius:4px}
+.msg.sys{align-self:center;background:#fff4dd;border:1px dashed var(--ochre);font-size:12.5px;max-width:95%;text-align:center}
+.tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.tag{font-size:11px;padding:2px 7px;border-radius:10px;background:#ffffff2a;border:1px solid #ffffff55}
+.tag.g{background:#2e8b57;border-color:#2e8b57}
+.tag.r{background:#c0413a;border-color:#c0413a}
+.inp textarea{width:100%;min-height:70px;border-radius:10px;border:1.5px solid #cfc6b3;padding:10px;font-size:14.5px;resize:vertical;background:#fff}
+.inp .row{margin-top:8px;justify-content:space-between;flex-wrap:nowrap}
+.mic{width:54px;height:54px;flex:0 0 54px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:24px;box-shadow:0 4px 14px #c0413a66}
+.mic.rec{animation:pulse 1s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #c0413aaa}100%{box-shadow:0 0 0 16px #c0413a00}}
+.opts{display:grid;gap:8px}
+.opt{background:#fff;border:1.5px solid #cfc6b3;border-radius:12px;padding:10px 12px;text-align:left;font-size:14px;line-height:1.4}
+.opt:hover{border-color:var(--teal)}
+.notes{font-size:13px;line-height:1.5}
+.notes li{margin-bottom:6px}
+.anam{display:grid;grid-template-columns:300px 1fr;gap:14px}
+@media(max-width:860px){.anam{grid-template-columns:1fr}}
+.anam label{display:block;font-weight:700;font-size:13.5px;margin:10px 0 4px}
+.anam label small{font-weight:400;color:#6b6250}
+.anam textarea{width:100%;min-height:62px;border-radius:10px;border:1.5px solid #cfc6b3;padding:8px;font-size:14px;resize:vertical}
+.grade{font-family:'Fraunces',serif;font-size:44px;color:var(--navy)}
+.gtable{width:100%;border-collapse:collapse;font-size:13.5px}
+.gtable td{padding:6px 4px;border-bottom:1px solid #eee}
+.gtable td:last-child{text-align:right;font-weight:700}
+.small{font-size:12.5px;color:#6b6250}
+#teacher{position:fixed;inset:0;z-index:50;background:#f3f1ea;overflow:auto;-webkit-user-select:text;user-select:text}
+.tp-head{background:var(--navy);color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:2;gap:10px;flex-wrap:wrap}
+.tp-body{padding:16px;max-width:1250px;margin:0 auto}
+.tp-login{max-width:420px;margin:40px auto;background:#fff;padding:22px;border-radius:14px}
+.tp-login input{width:100%;padding:10px;margin:6px 0 12px;border:1px solid #ccc;border-radius:8px;font-size:14px}
+table.tt{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;font-size:13.5px}
+table.tt th,table.tt td{padding:8px 10px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}
+table.tt th{background:#e9e4d8;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+table.tt tr.clk{cursor:pointer}
+table.tt tr.clk:hover td{background:#f7f4ec}
+.det{background:#fff;border-radius:12px;padding:16px;margin-top:14px}
+.det h3{margin:12px 0 6px;font-size:17px}
+.tr-line{padding:4px 0;font-size:13.5px}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:25;transition:opacity .5s;display:flex;align-items:center;justify-content:center;color:#fff;font-family:'Fraunces',serif;font-size:26px}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="fade"></div>
+
+<div id="start">
+ <div class="st-wrap">
+  <div class="st-top">
+   <div>
+    <h1>Consultorios <span>3D</span></h1>
+    <div class="st-sub">Técnicas de Entrevista y Evaluación · Unidad 3 · Tema 1 — Empatía, rapport, encuadre y ambiente en la primera entrevista.</div>
+    <div class="st-sub" style="font-size:13.5px">Un pasillo con 6 consultorios y 6 pacientes distintos. Prepara el ambiente, recibe al paciente, plantea el encuadre, entrevista con empatía y arma la anamnesis con lo que recojas.</div>
+   </div>
+   <div class="credit">Universidad Politécnica Salesiana · Guayaquil<br>Carrera de Psicología Clínica<br><b>By Bryan Palma</b></div>
+  </div>
+  <div class="st-grid">
+   <div class="card">
+    <h3>1 · Tus datos</h3>
+    <label class="fld"><span>Nombre y apellido</span><input id="inName" maxlength="50" placeholder="Ej.: María José Vera"></label>
+    <label class="fld"><span>Grupo / paralelo</span><input id="inGroup" maxlength="30" placeholder="Ej.: Grupo 1"></label>
+    <div class="fld"><span>Color de tu bata</span><div class="colors" id="colors"></div></div>
+    <h3 style="margin-top:16px">2 · Sala</h3>
+    <div class="note" style="margin:-6px 0 10px">Cada sala es un pasillo propio con sus 6 consultorios. Creen una sala por equipo, entren todos con el mismo código y cada uno atienda a un paciente distinto.</div>
+    <div class="row">
+     <input id="inSala" maxlength="8" placeholder="Código de sala" style="flex:1;min-width:140px;padding:11px 12px;border-radius:10px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font-size:15px;text-transform:uppercase">
+     <button class="btn sec" id="btnNewSala">Crear sala nueva</button>
+    </div>
+    <div id="salaInfo"></div>
+    <div class="row" style="margin-top:14px">
+     <button class="btn pri" id="btnPlay">Entrar al pasillo</button>
+     <button class="btn sec" id="btnSolo">Jugar sin sala (práctica)</button>
+    </div>
+    <div class="note">La nota del juego es sobre <b>4,00 puntos</b> y se envía a tu docente al entregar la anamnesis.</div>
+   </div>
+   <div class="card">
+    <h3>Los 4 pilares que vas a practicar</h3>
+    <div class="pillars">
+     <div class="pillar"><b>Ambiente</b>Privacidad, sillas en ángulo sin barreras, luz cálida, sin interrupciones, pañuelos a mano.</div>
+     <div class="pillar"><b>Encuadre</b>Tiempo y frecuencia · lugar y honorarios · roles y objetivos · confidencialidad y sus límites.</div>
+     <div class="pillar"><b>Rapport</b>Saludo cálido, escucha activa, preguntas abiertas, uso del nombre, ritmo del paciente.</div>
+     <div class="pillar"><b>Empatía</b>Parafraseo, reflejo de sentimientos, validación y resumen. Nada de juicios ni consejos apresurados.</div>
+    </div>
+    <ol class="steps">
+     <li>Camina por el pasillo (W A S D o el joystick) y acércate a un consultorio libre.</li>
+     <li>Elige cómo trabajar: <b>escribir</b>, <b>hablar</b> (micrófono) o <b>elegir opciones</b>.</li>
+     <li>Prepara el ambiente → recibe al paciente → encuadre → entrevista → cierre.</li>
+     <li>Arma la <b>anamnesis</b> con los datos que hayas recogido.</li>
+    </ol>
+    <div class="note">Ojo: el paciente solo cuenta lo importante si siente confianza. Mira la barra de rapport.</div>
+    <div class="row" style="margin-top:14px"><button class="btn sec" id="btnTeacher">Panel docente</button></div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<div id="hud" class="hidden">
+ <div class="hud-tl" id="hudInfo"></div>
+ <div id="roster"></div>
+ <div class="hud-tr"><button id="btnGuide">Guía</button><button id="btnExit">Salir</button></div>
+ <div id="prompt" class="hidden"><div class="pt" id="promptTxt"></div><button class="btn teal" id="btnAttend">Atender (E)</button></div>
+ <div id="joy" class="hidden"><div id="joyK"></div></div>
+</div>
+<div id="toast" style="opacity:0"></div>
+
+<div id="sess" class="hidden">
+ <div class="s-head"><div><h2 id="sTitle"></h2><small id="sSub"></small></div><div class="row"><button id="btnNotes">Libreta</button><button id="btnLeave">Salir</button></div></div>
+ <div class="meter" id="meterRow"><span>Rapport</span><div class="bar"><i id="meterBar"></i></div><span id="meterTxt">—</span></div>
+ <div class="stepper" id="stepper"></div>
+ <div class="s-body" id="sBody"></div>
+ <div class="s-foot" id="sFoot"></div>
+</div>
+
+<div id="teacher" class="hidden">
+ <div class="tp-head"><h2 style="font-size:19px">Panel docente · Consultorios 3D</h2><div class="row"><button class="btn sec" id="tpCsv">Exportar CSV</button><button class="btn sec" id="tpOut">Cerrar</button></div></div>
+ <div class="tp-body" id="tpBody"></div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getDatabase, ref, set, update, remove, push, onValue, onDisconnect, runTransaction, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+import { getAuth, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+
+const APP_ID = 'consultorios';
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyAgo9Tu7c_RSFDnsL7MXVYsB5WSuzrbJxo',
+  authDomain: 'juegos-ups.firebaseapp.com',
+  databaseURL: 'https://juegos-ups-default-rtdb.firebaseio.com',
+  projectId: 'juegos-ups'
+};
+let fbApp = null, db = null, auth = null;
+try { fbApp = initializeApp(FIREBASE_CONFIG); db = getDatabase(fbApp); auth = getAuth(fbApp); } catch (e) { console.warn('Firebase no disponible', e); }
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[¿¡]/g, '').replace(/\s+/g, ' ').trim();
+const has = (t, arr) => arr.some(k => t.includes(k));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const r2 = v => Math.round(v * 100) / 100;
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function toast(msg, ms = 2600) { const t = $('toast'); t.innerHTML = msg; t.style.opacity = 1; clearTimeout(toast._t); toast._t = setTimeout(() => t.style.opacity = 0, ms); }
+
+/* ===================== CONTENIDO CLÍNICO ===================== */
+const TOPIC_FIELD = { ident: 'ident', motivo: 'motivo', inicio: 'historia', desencadenante: 'historia', frecuencia: 'historia', sueno: 'sintomas', apetito: 'sintomas', animo: 'sintomas', riesgo: 'sintomas', medico: 'antpers', psicprev: 'antpers', consumo: 'antpers', familia: 'antfam', antfam: 'antfam', social: 'social', estudios: 'social', expectativas: 'expect' };
+const TOPIC_NAME = { ident: 'Datos de identificación', motivo: 'Motivo de consulta', inicio: 'Inicio del problema', desencadenante: 'Desencadenante', frecuencia: 'Frecuencia y evolución', sueno: 'Sueño', apetito: 'Alimentación', animo: 'Estado de ánimo / emociones', riesgo: 'Exploración de riesgo', medico: 'Salud física y medicación', psicprev: 'Atención psicológica previa', consumo: 'Consumo de sustancias', familia: 'Familia y convivencia', antfam: 'Antecedentes familiares', social: 'Red de apoyo y relaciones', estudios: 'Estudios / trabajo', expectativas: 'Expectativas del proceso' };
+const FIELDS = [
+  ['ident', 'Datos de identificación', 'edad, ocupación, estado civil, con quién vive'],
+  ['motivo', 'Motivo de consulta', 'en palabras del paciente y quién lo deriva'],
+  ['historia', 'Historia del problema actual', 'inicio, desencadenante, frecuencia, evolución'],
+  ['sintomas', 'Síntomas y áreas afectadas', 'sueño, alimentación, ánimo, riesgo'],
+  ['antpers', 'Antecedentes personales', 'salud física, medicación, atención psicológica previa, consumo'],
+  ['antfam', 'Familia y antecedentes familiares', 'convivencia, dinámica, problemas similares en la familia'],
+  ['social', 'Área social, académica o laboral', 'red de apoyo, amistades, estudios o trabajo'],
+  ['expect', 'Expectativas y observación de la conducta', 'qué espera del proceso y cómo se presentó']
+];
+const TOPIC_KEYS = {
+  riesgo: ['hacerte dano', 'hacerse dano', 'hacerle dano', 'quitarte la vida', 'quitarse la vida', 'suicid', 'morir', 'no vale la pena', 'sin sentido', 'no tiene sentido', 'no despertar', 'acabar con todo', 'desaparecer', 'lastimarte', 'lastimarse', 'ideas de muerte', 'pensamientos de muerte'],
+  consumo: ['alcohol', 'bebes', 'bebe ', 'beber', 'tomas algo', 'toma algo', 'trago', 'cerveza', 'fumas', 'fuma ', 'fumar', 'cigarr', 'droga', 'sustancia', 'marihuana', 'vape', 'energizante', 'cafe', 'consum'],
+  antfam: ['alguien en tu familia', 'alguien en su familia', 'alguien de tu familia', 'alguien de su familia', 'antecedente', 'hereditar', 'en la familia ha', 'familiar ha', 'familiares han', 'otro familiar', 'algun familiar', 'en tu familia alguien', 'en su familia alguien', 'parecido en tu familia', 'parecido en su familia'],
+  psicprev: ['psicolog', 'terapia', 'psiquiatr', 'ayuda profesional', 'consultado antes', 'dece', 'has ido antes', 'ha ido antes', 'atencion psicolog', 'ayuda psicolog'],
+  sueno: ['dorm', 'sueno', 'descans', 'insomnio', 'noches', 'por la noche', 'despiert', 'desvel'],
+  apetito: ['comes', 'come ', 'comer', 'comida', 'apetito', 'aliment', 'peso', 'desayun', 'almuerz'],
+  expectativas: ['esperas', 'espera de', 'expectativ', 'te gustaria', 'le gustaria', 'lograr', 'meta', 'cambiar', 'que te ayudaria', 'que le ayudaria', 'objetivo', 'quisieras', 'quisiera'],
+  desencadenante: ['que paso antes', 'desencaden', 'que estaba pasando', 'que sucedio', 'algo que paso', 'que ocurrio', 'por que crees', 'por que cree', 'a que lo atribu', 'causa', 'que lo provoc', 'que paso en tu vida', 'que paso en su vida', 'antes de que', 'por que paso', 'paso algo'],
+  inicio: ['cuando empez', 'cuando comenz', 'desde cuando', 'cuando inicio', 'como empez', 'como comenz', 'primera vez que', 'cuando fue la primera', 'hace cuanto', 'cuanto tiempo', 'cuando paso', 'como inicio', 'empezo', 'comenzo'],
+  frecuencia: ['frecuencia', 'seguido', 'cada cuanto', 'cuantas veces', 'empeor', 'mejorado', 'evolu', 'ha cambiado', 'ha ido cambiando', 'cuantos dias', 'todos los dias', 'intensidad'],
+  medico: ['medic', 'enfermedad', 'enfermo', 'salud fisica', 'salud', 'pastilla', 'doctor', 'operacion', 'cirugia', 'hospital', 'examen medico', 'presion', 'tratamiento'],
+  estudios: ['estudi', 'universidad', 'colegio', 'escuela', 'carrera', 'notas', 'clases', 'trabaj', 'empleo', 'ocupacion', 'oficio', 'profesion', 'a que te dedicas', 'a que se dedica', 'negocio'],
+  social: ['amig', 'apoyo', 'cuentas con', 'cuenta con', 'contar con', 'salir', 'relaciones', 'companer', 'vecin', 'iglesia', 'pasatiempo', 'tiempo libre', 'te desahogas', 'confias', 'confia'],
+  familia: ['famili', 'padre', 'madre', 'papa', 'mama', 'herman', 'hijo', 'hija', 'esposa', 'esposo', 'pareja', 'con quien vives', 'con quien vive', 'en casa', 'tu casa', 'su casa', 'hogar', 'nieta'],
+  animo: ['te sientes', 'se siente', 'como te has sentido', 'como se ha sentido', 'animo', 'emocion', 'triste', 'como estas', 'como esta usted', 'como te encuentras', 'como se encuentra', 'que sientes', 'que siente', 'sentimientos', 'lloras', 'llora'],
+  ident: ['cuantos anos', 'tu edad', 'su edad', 'que edad', 'estado civil', 'casad', 'solter', 'donde vives', 'donde vive', 'sobre ti', 'sobre usted', 'hablame de ti', 'hableme de usted', 'presentate', 'quien eres'],
+  motivo: ['que te trae', 'que le trae', 'motivo', 'por que viniste', 'por que vino', 'por que vienes', 'por que viene', 'en que te puedo ayudar', 'en que le puedo ayudar', 'en que puedo ayudar', 'que te pasa', 'que le pasa', 'que te preocupa', 'que le preocupa', 'que te sucede', 'que le sucede', 'que te ha traido', 'que lo trae', 'que la trae', 'consulta']
+};
+const TOPIC_ORDER = ['riesgo', 'consumo', 'antfam', 'psicprev', 'sueno', 'apetito', 'expectativas', 'desencadenante', 'inicio', 'frecuencia', 'medico', 'estudios', 'social', 'familia', 'animo', 'ident', 'motivo'];
+const TOPIC_FALLBACK = { estudios: ['ident'], animo: ['motivo'], frecuencia: ['inicio'], desencadenante: ['inicio'] };
+const GENERIC_ANSWER = {
+  riesgo: 'No, eso no. Nunca he pensado en hacerme daño.', consumo: 'No, nada de eso. No tomo ni fumo.', antfam: 'Que yo sepa, nadie en mi familia ha pasado por algo así.',
+  apetito: 'Como más o menos normal, no he notado cambios.', sueno: 'Duermo normal, creo.', psicprev: 'No, nunca he ido a un psicólogo.', medico: 'De salud física estoy bien.', _: 'Mmm… de eso no hay mucho que contar.'
+};
+function F(topic, req, text, s, keys) { return { topic, req, text, s, keys: keys.map(norm), field: TOPIC_FIELD[topic] }; }
+
+const PATIENTS = [
+ { name: 'Andrea Morán', first: 'Andrea', age: 19, sex: 'f', base: 45,
+   look: { skin: 0xc99a74, shirt: 0x7fa7d9, pants: 0x334466, hair: 0x2b1a10, long: true },
+   intro: 'Estudiante universitaria. Derivada por el centro de salud.',
+   obs: 'Llega 10 minutos antes, se frota las manos, habla rápido y mira la puerta varias veces.',
+   emo: ['asustada', 'angustiada', 'presionada'],
+   guard: ['Eh… prefiero no entrar en eso todavía.', 'No sé si quiero hablar de eso ahora.', 'Es que me da un poco de pena contarlo…'],
+   none: ['¿Cómo así? No le entiendo bien…', 'Mmm… no sé qué decirle.', 'Perdón, ¿qué me preguntaba?'],
+   greetOk: 'Hola… gracias. Estaba un poco nerviosa de venir.', greetBad: 'Ah… ok. Permiso.', closeOk: 'Gracias. Me siento un poco más tranquila.',
+   facts: [
+    F('ident', 0, 'Tengo 19 años, estudio segundo semestre de Enfermería y vivo con mi mamá y mi hermano menor en Sauces.', 'tienes 19 años, estudias Enfermería y vives con tu mamá y tu hermano', ['enfermeria', 'segundo semestre', '19']),
+    F('motivo', 0, 'Hace unas semanas me dan unos ataques: el corazón se me acelera, me falta el aire y siento que me voy a morir. Ya me pasó tres veces.', 'te dan ataques en los que el corazón se acelera y sientes que vas a morir', ['ataque', 'panico', 'corazon', 'falta el aire', 'ahog', 'me voy a morir', 'va a morir']),
+    F('inicio', 25, 'Empezó hace como dos meses, en la semana de exámenes parciales. El primero fue en plena prueba de Anatomía.', 'todo empezó hace dos meses, en plena prueba de Anatomía', ['dos meses', '2 meses', 'parcial', 'anatomia']),
+    F('frecuencia', 30, 'Ahora me pasa casi cada semana y cada vez me da más miedo que me pase en clase. Ya falté cuatro veces.', 'ahora te pasa casi cada semana y has faltado a clases por miedo', ['cada semana', 'semanal', 'falt', 'miedo a que']),
+    F('desencadenante', 50, 'Antes de eso reprobé un examen y mi mamá me dijo que si pierdo la beca no podemos pagar la universidad. Desde ahí siento todo el peso encima.', 'reprobaste un examen y sientes la presión de no perder la beca', ['beca', 'reprob']),
+    F('sueno', 20, 'Duermo mal, me despierto a las 3 de la mañana pensando en las notas.', 'te despiertas de madrugada pensando en las notas', ['despiert', 'duerme mal', 'duermo mal', 'madrugada', 'insomnio', '3 de la manana', '3 am']),
+    F('apetito', 20, 'Casi no desayuno, se me cierra el estómago.', 'casi no desayunas porque se te cierra el estómago', ['desayun', 'estomago', 'apetito']),
+    F('familia', 40, 'Mis papás se separaron cuando yo tenía 12. Con mi mamá me llevo bien, pero ella trabaja todo el día y no quiero preocuparla.', 'tus papás se separaron y no quieres preocupar a tu mamá', ['separ', 'divorci', 'no quiere preocupar', 'no quiero preocupar']),
+    F('antfam', 55, 'Mi mamá también sufre de los nervios, toma unas pastillas para la ansiedad desde hace años.', 'tu mamá también sufre de ansiedad y toma medicación', ['nervios', 'madre con ansiedad', 'mama con ansiedad', 'mama tambien', 'madre tambien', 'ansiedad materna', 'madre toma']),
+    F('medico', 25, 'Fui a emergencia la primera vez; me hicieron un electrocardiograma y salió normal. No tomo medicación.', 'en emergencia te hicieron un electro y salió normal', ['electro', 'emergencia', 'no toma medic', 'sin medic']),
+    F('consumo', 45, 'Tomo como cuatro energizantes a la semana para estudiar de noche. Alcohol casi nada.', 'tomas varios energizantes a la semana para estudiar', ['energizante', 'cafeina']),
+    F('psicprev', 20, 'Nunca he ido al psicólogo; vine porque la doctora del centro de salud me lo recomendó.', 'es tu primera vez con un psicólogo y te derivó la doctora', ['nunca', 'primera vez', 'recomend', 'centro de salud', 'derivad']),
+    F('social', 35, 'Tengo una mejor amiga, Dayana, pero últimamente me alejé de todos para estudiar.', 'tienes una mejor amiga pero te has alejado de todos', ['dayana', 'amiga', 'alej', 'aisl']),
+    F('expectativas', 25, 'Quiero aprender a controlar los ataques y poder dar mis exámenes tranquila.', 'quieres controlar los ataques y dar tus exámenes tranquila', ['controlar', 'tranquila', 'control de'])
+   ] },
+ { name: 'Luis Cedeño', first: 'Luis', age: 67, sex: 'm', base: 40,
+   look: { skin: 0xb88a68, shirt: 0xd8d2c0, pants: 0x4a4236, hair: 0xcfcfcf, long: false },
+   intro: 'Jubilado. Viene porque su hija insistió.',
+   obs: 'Camisa planchada pero barba crecida; habla despacio, mirada baja, suspira con frecuencia.',
+   emo: ['triste', 'solo', 'culpable'],
+   guard: ['Eso es algo personal, joven.', 'Prefiero no hablar de eso todavía.', 'Mmm… dejemos eso para otro día.'],
+   none: ['Disculpe, no le entiendo.', 'No sé a qué se refiere.', '¿Cómo dice?'],
+   greetOk: 'Buenos días… gracias por recibirme.', greetBad: 'Ya. Bueno.', closeOk: 'Gracias, joven. Hace tiempo no hablaba así con nadie.',
+   facts: [
+    F('ident', 0, 'Tengo 67 años, soy profesor de matemáticas jubilado y vivo solo en Urdesa desde que falleció mi esposa.', 'tiene 67 años, es profesor jubilado y vive solo', ['jubilad', 'profesor', 'matematica', '67', 'vive solo']),
+    F('motivo', 0, 'Mi hija insistió en que viniera. Dice que estoy muy encerrado desde que murió Carmen, mi esposa.', 'viene porque su hija lo nota encerrado desde que murió su esposa', ['carmen', 'murio', 'fallec', 'esposa', 'duelo', 'perdida', 'viud']),
+    F('inicio', 25, 'Carmen falleció hace ocho meses, de cáncer de páncreas. Fueron cuatro meses de enfermedad.', 'su esposa falleció hace ocho meses de cáncer', ['ocho meses', '8 meses', 'cancer', 'pancreas']),
+    F('frecuencia', 35, 'Al principio iba a misa y salía a caminar; ahora casi no salgo de la casa, ni a la tienda.', 'cada vez sale menos de la casa', ['no sale', 'no salgo', 'aisla', 'encerr', 'ya no sale']),
+    F('sueno', 20, 'Me cuesta dormir en la cama; duermo en el sillón con la televisión prendida.', 'duerme en el sillón con la televisión prendida', ['sillon', 'television', 'tele']),
+    F('apetito', 30, 'Como poco, a veces solo pan y café. He bajado como seis kilos.', 'come poco y ha bajado de peso', ['kilos', 'peso', 'pan y cafe', 'come poco']),
+    F('animo', 40, 'Siento que se me fue la alegría. Lo que más me duele es que no pude despedirme; ese día yo había salido a la farmacia.', 'siente culpa por no haber podido despedirse', ['despedir', 'culpa', 'farmacia', 'alegria']),
+    F('riesgo', 60, 'A veces pienso que ya no tiene sentido seguir… pero no, no haría nada; mi nieta me necesita.', 'a veces siente que no tiene sentido seguir, aunque su nieta lo sostiene', ['sin sentido', 'no tiene sentido', 'ideacion', 'ideas de muerte', 'factor protector', 'nieta lo']),
+    F('familia', 30, 'Tengo una hija, Patricia, que vive en Quito, y una nieta, Sofía, de 6 años. Hablamos por videollamada los domingos.', 'su hija vive en Quito y habla con ella y su nieta los domingos', ['patricia', 'quito', 'sofia', 'videollamada']),
+    F('medico', 25, 'Soy hipertenso, tomo losartán. Desde marzo no voy al control.', 'es hipertenso y dejó de ir a los controles', ['hiperten', 'losartan', 'presion alta']),
+    F('consumo', 50, 'Por las noches me tomo dos o tres whiskys para poder dormir. Antes solo tomaba en reuniones.', 'toma whisky por las noches para dormir', ['whisky', 'alcohol', 'trago', 'bebe']),
+    F('psicprev', 20, 'Nunca fui a psicólogo. En mi época eso era para locos, perdone que lo diga.', 'es su primera vez con un psicólogo', ['nunca', 'primera vez']),
+    F('social', 35, 'Los colegas del colegio donde trabajé me llaman, pero ya no les contesto.', 'ya no contesta a sus colegas', ['colega', 'amigos', 'no contesta', 'no les contesto']),
+    F('expectativas', 30, 'No sé si esto sirve… pero quisiera volver a tener ganas de hacer algo, como ir al club de ajedrez.', 'quisiera recuperar las ganas, como volver al ajedrez', ['ajedrez', 'ganas'])
+   ] },
+ { name: 'Mateo Villacís', first: 'Mateo', age: 15, sex: 'm', base: 15,
+   look: { skin: 0xd2a27c, shirt: 0x2f2f38, pants: 0x3b5b8a, hair: 0x1a120c, long: false, hood: true },
+   intro: 'Adolescente. Lo trae su madre, que espera afuera.',
+   obs: 'Entra con capucha y audífonos al cuello, se sienta inclinado hacia atrás con los brazos cruzados; al inicio responde con monosílabos.',
+   emo: ['molesto', 'incomprendido', 'solo'],
+   guard: ['No sé. ¿Por qué quiere saber?', 'Paso.', 'Eso no le importa a nadie.', 'Ajá… ¿y?'],
+   none: ['¿Qué?', 'No entendí.', 'Ya…', 'Normal.'],
+   greetOk: 'Hola… Ya.', greetBad: '…', closeOk: 'Ya… gracias. No estuvo tan mal.',
+   facts: [
+    F('ident', 0, 'Tengo 15. Estoy en primero de bachillerato en un colegio fiscal… y ya.', 'tienes 15 y estás en primero de bachillerato', ['bachillerato', '15']),
+    F('motivo', 0, 'Mi mamá me trajo. Dice que estoy agresivo. Yo no tengo ningún problema.', 'tu mamá te trajo porque dice que estás agresivo', ['agresiv', 'mama lo trajo', 'mama me trajo', 'madre lo trae', 'traido por', 'lo trae su madre', 'traido']),
+    F('desencadenante', 40, 'Me suspendieron tres días porque le pegué a un pana que se burló de mí en el grupo de WhatsApp.', 'te suspendieron por pegarle a un compañero que se burló de ti', ['suspend', 'pego', 'pegue', 'golpe', 'whatsapp', 'pelea', 'burl']),
+    F('inicio', 35, 'Todo empezó este año, cuando nos cambiamos de casa y de colegio por el trabajo de mi papá.', 'todo empezó al cambiarte de casa y de colegio', ['cambio de colegio', 'cambiamos', 'mudanza', 'nuevo colegio', 'cambio de casa', 'mudaron', 'se cambio']),
+    F('familia', 45, 'Mis papás pelean bastante. Mi papá llega tarde y cuando llega todo es gritar. Mi hermana mayor se fue a estudiar a Cuenca.', 'en casa tus papás pelean mucho y tu hermana se fue', ['pelean', 'grit', 'cuenca', 'conflicto', 'discuten']),
+    F('estudios', 30, 'Las notas me bajaron; perdí Matemática y Física en el primer quimestre.', 'te bajaron las notas en Matemática y Física', ['notas', 'matematica', 'fisica', 'quimestre', 'rendimiento']),
+    F('sueno', 25, 'Me duermo a las 3 jugando en línea. Por eso me levanto de mal genio.', 'te duermes de madrugada jugando en línea', ['jugando', 'videojuego', 'en linea', 'madrugada', 'juega']),
+    F('social', 50, 'En el colegio nuevo no tengo amigos. Mis panas de verdad están en el barrio de antes; hablo con ellos jugando Free Fire.', 'no tienes amigos en el colegio nuevo y extrañas a tus panas', ['no tengo amigos', 'no tiene amigos', 'free fire', 'barrio', 'panas']),
+    F('animo', 55, 'La verdad… a veces me siento solo, y la rabia me sube rápido, como que no la controlo.', 'a veces te sientes solo y la rabia te gana', ['solo', 'rabia', 'no la controlo', 'ira', 'enojo']),
+    F('consumo', 65, 'He probado vapeador con los del colegio, unas tres veces. No le diga a mi mamá.', 'has probado el vapeador algunas veces', ['vape', 'vapeador']),
+    F('medico', 25, 'Nada, nunca me enfermo. Bueno, me fracturé el brazo jugando fútbol a los 11.', 'no tienes enfermedades; solo una fractura de niño', ['fractur', 'brazo', 'sano']),
+    F('psicprev', 30, 'Una vez me mandaron al DECE del colegio anterior, pero no fui.', 'te enviaron al DECE pero no fuiste', ['dece']),
+    F('expectativas', 45, 'No sé… que mi mamá deje de estar encima de mí. Y volver a jugar fútbol, me gustaba.', 'quieres que tu mamá no esté encima de ti y volver al fútbol', ['futbol', 'encima'])
+   ] },
+ { name: 'Carla Jiménez', first: 'Carla', age: 34, sex: 'f', base: 40,
+   look: { skin: 0xa9765a, shirt: 0x6fbfb3, pants: 0x6fbfb3, hair: 0x1c120b, long: true },
+   intro: 'Enfermera de cuidados intensivos. Acude por iniciativa propia.',
+   obs: 'Llega con uniforme y ojeras marcadas, revisa el celular por si la llaman del hospital; voz monótona.',
+   emo: ['agotada', 'frustrada', 'sobrepasada'],
+   guard: ['Prefiero no tocar eso ahora.', 'Es complicado… no sé si contarlo.', 'Eso me cuesta hablarlo.'],
+   none: ['Perdón, estoy tan cansada que no le entendí.', 'No sé qué responderle.', '¿Cómo así?'],
+   greetOk: 'Hola, gracias. Llegué directo del turno.', greetBad: 'Ok… rápido, por favor, que estoy cansada.', closeOk: 'Gracias. Necesitaba que alguien me escuchara sin juzgarme.',
+   facts: [
+    F('ident', 0, 'Tengo 34 años, soy enfermera en la UCI de un hospital público, casada, con un hijo de 4 años.', 'tienes 34, eres enfermera de UCI, casada y con un hijo pequeño', ['enfermera', 'uci', 'cuidados intensivos']),
+    F('motivo', 0, 'Estoy agotada. Ya no siento nada por los pacientes y eso me asusta; lloro en el carro antes de entrar al turno.', 'estás agotada, ya no sientes nada por los pacientes y lloras antes del turno', ['agotad', 'lloro', 'llora', 'no siento nada', 'no siente nada', 'burnout', 'desgaste']),
+    F('inicio', 30, 'Empezó hace como un año, cuando renunciaron dos compañeras y nos subieron a 14 pacientes por turno.', 'empezó hace un año con la sobrecarga de pacientes', ['un ano', 'renunci', '14 pacientes', 'sobrecarga']),
+    F('frecuencia', 35, 'Ahora hago turnos de 12 horas, a veces doblo; este mes tuve tres turnos de 24 horas.', 'haces turnos de 12 y hasta 24 horas', ['turnos', '12 horas', '24 horas', 'dobl']),
+    F('desencadenante', 50, 'Hace tres meses se me murió un paciente joven y me quedé con la culpa de que, si hubiera tenido menos pacientes, lo habría visto antes.', 'cargas culpa por la muerte de un paciente joven', ['culpa', 'paciente joven', 'se le murio', 'se me murio', 'muerte de un paciente']),
+    F('sueno', 20, 'Cuando por fin puedo dormir, sueño que se me muere un paciente. Duermo unas cuatro horas.', 'duermes unas cuatro horas y tienes pesadillas', ['cuatro horas', '4 horas', 'pesadilla']),
+    F('apetito', 25, 'Como lo que encuentro en la máquina del hospital; he subido de peso.', 'comes a deshoras lo de la máquina y has subido de peso', ['maquina', 'subido de peso', 'subio de peso', 'deshoras']),
+    F('familia', 40, 'Mi esposo, Andrés, me apoya, pero ya discutimos por todo. Siento que no veo crecer a mi hijo Thiago.', 'discutes con tu esposo y sientes que no ves crecer a tu hijo', ['andres', 'thiago', 'discut']),
+    F('antfam', 55, 'Mi papá tuvo depresión cuando se quedó sin trabajo; estuvo en tratamiento con psiquiatra.', 'tu papá tuvo depresión', ['papa tuvo depresion', 'padre con depresion', 'padre tuvo depresion', 'depresion']),
+    F('medico', 25, 'Tengo gastritis y migrañas; me automedico con ibuprofeno casi a diario.', 'tienes gastritis y migrañas y te automedicas', ['migrana', 'ibuprofeno', 'automedic', 'gastritis']),
+    F('consumo', 45, 'Tomo unas seis tazas de café al día y a veces fumo en el descanso; había dejado hace años.', 'tomas mucho café y volviste a fumar', ['cafe', 'fum', 'cigarr', 'tabaco']),
+    F('social', 35, 'Mis amigas son del hospital, pero hablamos solo de trabajo. Dejé el grupo de baile.', 'dejaste el baile y solo hablas de trabajo', ['baile', 'amigas']),
+    F('psicprev', 20, 'En la pandemia fui a dos sesiones gratuitas en línea, pero no seguí por los horarios.', 'fuiste a dos sesiones en línea en pandemia', ['pandemia', 'dos sesiones', 'en linea']),
+    F('expectativas', 30, 'Quiero aprender a poner límites y decidir si sigo en la UCI o pido el cambio.', 'quieres poner límites y decidir si sigues en la UCI', ['limites', 'pedir el cambio', 'pide el cambio', 'decidir'])
+   ] },
+ { name: 'Javier Andrade', first: 'Javier', age: 41, sex: 'm', base: 25,
+   look: { skin: 0xc58f68, shirt: 0x8a5a44, pants: 0x2a2a2a, hair: 0x2a1d14, long: false },
+   intro: 'Contador desempleado. Viene por presión de su esposa.',
+   obs: 'Llega 15 minutos tarde con olor a menta, evita el contacto visual y responde con ironía cuando se le pregunta por el alcohol.',
+   emo: ['avergonzado', 'a la defensiva', 'frustrado'],
+   guard: ['¿Y eso qué tiene que ver?', 'Mire, no vine a que me juzguen.', 'Eso no es asunto suyo… por ahora.'],
+   none: ['No le entiendo.', 'Ya, ¿y entonces?', 'No sé qué quiere que le diga.'],
+   greetOk: 'Buenas. Disculpe la demora.', greetBad: 'Ya, ya. A ver, rápido.', closeOk: 'Bueno… gracias. Pensé que me iba a sermonear.',
+   facts: [
+    F('ident', 0, 'Tengo 41, soy contador… bueno, era. Estoy casado, tengo dos hijas.', 'tiene 41 años, es contador, casado y con dos hijas', ['contador', 'dos hijas', '41']),
+    F('motivo', 0, 'Mi esposa me dio un ultimátum: o vengo o se va con las niñas. Dice que tomo mucho. Yo creo que exagera.', 'viene por el ultimátum de su esposa, que dice que toma mucho', ['ultimatum', 'toma mucho', 'esposa', 'presion de su esposa', 'alcohol']),
+    F('inicio', 35, 'Me despidieron hace seis meses por recorte de personal en la empresa donde trabajé 12 años.', 'lo despidieron hace seis meses', ['despid', 'seis meses', '6 meses', 'recorte', 'desemple']),
+    F('consumo', 50, 'Tomo cerveza casi todas las tardes, unas seis u ocho. Los fines de semana más.', 'toma seis u ocho cervezas casi todas las tardes', ['cerveza', 'todas las tardes', 'seis u ocho', 'diario']),
+    F('frecuencia', 55, 'He intentado parar, pero a los dos días me pongo irritable y me tiemblan las manos.', 'cuando intenta parar se pone irritable y le tiemblan las manos', ['tiembl', 'irritable', 'intentado parar', 'abstinencia']),
+    F('desencadenante', 45, 'Desde que me botaron siento que no valgo nada. Tomar es lo único que me apaga la cabeza.', 'desde el despido siente que no vale nada y el alcohol le apaga la cabeza', ['no valgo', 'no vale nada', 'apaga la cabeza']),
+    F('familia', 40, 'Mi esposa, Mónica, trabaja en un banco y ahora sostiene la casa. Mis hijas tienen 10 y 7; la mayor ya no me habla igual.', 'su esposa sostiene la casa y su hija mayor se ha alejado', ['monica', 'banco', 'sostiene la casa', 'hija mayor']),
+    F('antfam', 55, 'Mi papá era alcohólico. Yo me juré que nunca iba a ser como él.', 'su papá era alcohólico', ['alcoholico', 'padre bebedor', 'papa bebia']),
+    F('sueno', 25, 'Me quedo dormido en el sofá, pero me despierto a las 4 sudando.', 'se despierta de madrugada sudando', ['sudando', 'sudor', 'sofa']),
+    F('medico', 30, 'El médico me dijo que tengo el hígado graso y la presión alta.', 'tiene hígado graso y presión alta', ['higado', 'presion']),
+    F('social', 35, 'Ya no veo a mis amigos del trabajo. Con los únicos que salgo es con los de la tienda de la esquina.', 'solo se junta con los de la tienda de la esquina', ['tienda', 'esquina']),
+    F('psicprev', 20, 'Nunca he ido a un psicólogo. No soy loco.', 'nunca ha ido a un psicólogo', ['nunca', 'primera vez']),
+    F('animo', 50, 'Me da vergüenza que mis hijas me vean así.', 'siente vergüenza de que sus hijas lo vean así', ['verguenza']),
+    F('expectativas', 40, 'Quiero recuperar a mi familia y conseguir trabajo. Tal vez tomar menos… no dejarlo de golpe.', 'quiere recuperar a su familia y quizá tomar menos', ['recuperar', 'tomar menos', 'conseguir trabajo', 'reducir'])
+   ] },
+ { name: 'Rosa Quiñónez', first: 'Rosa', age: 45, sex: 'f', base: 35,
+   look: { skin: 0x6e4a33, shirt: 0xd98a4a, pants: 0x3d3550, hair: 0x14100c, long: true },
+   intro: 'Comerciante del mercado. Derivada por su médico.',
+   obs: 'Llega con bolsas del mercado; se toca la frente y el abdomen mientras habla; sonríe para restar importancia.',
+   emo: ['preocupada', 'cansada', 'sola'],
+   guard: ['Ay, eso mejor otro día.', 'Eso es cosa mía.', 'Prefiero no hablar de eso.'],
+   none: ['¿Cómo dice?', 'No le entiendo, disculpe.', 'Ay, no sé.'],
+   greetOk: 'Buenos días. Qué amable.', greetBad: 'Ya… buenos días.', closeOk: 'Gracias. Es la primera vez que le cuento esto a alguien.',
+   facts: [
+    F('ident', 0, 'Tengo 45 años, vendo legumbres en el mercado de la Caraguay. Soy viuda y vivo con mis tres hijos.', 'tiene 45 años, vende en el mercado, es viuda y vive con sus hijos', ['mercado', 'legumbre', 'caraguay', 'viuda', 'comerciante']),
+    F('motivo', 0, 'El doctor me mandó acá porque tengo dolores de cabeza y del estómago, y todos los exámenes salen bien. No sé por qué me manda al psicólogo si yo no estoy loca.', 'el médico la derivó por dolores de cabeza y estómago sin causa médica', ['dolor', 'cabeza', 'estomago', 'derivad', 'somat']),
+    F('inicio', 25, 'Los dolores empezaron hace un año, más o menos cuando mi hijo mayor se fue a España.', 'los dolores empezaron cuando su hijo mayor se fue a España', ['un ano', 'espana', 'hijo mayor', 'migr', 'se fue']),
+    F('frecuencia', 30, 'Me duele casi todos los días, peor los lunes, cuando tengo que pagar la deuda del puesto.', 'le duele casi a diario, peor cuando paga la deuda del puesto', ['lunes', 'deuda', 'todos los dias', 'diario']),
+    F('desencadenante', 50, 'Mi hijo se fue de manera irregular y hace dos meses que no sé nada de él. Eso no se lo he contado a nadie.', 'hace dos meses no sabe nada de su hijo', ['no sabe nada', 'no se nada', 'irregular', 'dos meses', 'sin noticias']),
+    F('sueno', 20, 'Me levanto a las 4 para ir al mercado, pero me desvelo pensando.', 'se desvela pensando', ['desvel', 'pensando']),
+    F('apetito', 25, 'Como a deshoras; a veces solo un bolón en todo el día.', 'come a deshoras', ['bolon', 'deshoras', 'una comida']),
+    F('animo', 45, 'Lloro a escondidas para que mis hijos no me vean; tengo que ser fuerte.', 'llora a escondidas para que sus hijos no la vean', ['escondidas', 'ser fuerte', 'llora']),
+    F('familia', 35, 'Mi esposo murió hace seis años en un accidente. Vivo con mis hijos de 17, 14 y 9.', 'su esposo murió en un accidente y cría sola a sus hijos', ['accidente', 'esposo murio', 'murio su esposo', 'cria sola', 'tres hijos']),
+    F('medico', 20, 'Tengo gastritis; me hicieron endoscopia y tomografía de la cabeza: todo normal. Tomo omeprazol.', 'sus exámenes médicos salieron normales', ['endoscopia', 'tomografia', 'omeprazol', 'gastritis', 'examenes normales']),
+    F('antfam', 45, 'Mi mamá también se quejaba de dolores toda la vida; decían que eran «nervios».', 'su mamá también tenía dolores por nervios', ['nervios', 'mama tambien', 'madre tambien']),
+    F('social', 35, 'Las vecinas del mercado son buenas, pero no les cuento mis cosas. Voy a la iglesia los domingos.', 'no cuenta sus cosas y se apoya en la iglesia', ['iglesia', 'vecinas']),
+    F('psicprev', 20, 'Nunca he ido. Es la primera vez.', 'es la primera vez que consulta', ['nunca', 'primera vez']),
+    F('consumo', 40, 'No tomo ni fumo. Solo agüitas de manzanilla y las pastillas para el dolor.', 'no consume alcohol ni tabaco', ['no toma', 'no fuma', 'manzanilla', 'niega', 'no consume']),
+    F('expectativas', 30, 'Que se me quiten los dolores para poder trabajar. Y saber qué hacer con lo de mi hijo.', 'quiere que se le quiten los dolores y saber qué hacer con su hijo', ['quiten los dolores', 'poder trabajar', 'que hacer con'])
+   ] }
+];
+
+const TPL = {
+  motivo: ['¿Qué te trae por aquí hoy?', '¿Vienes por un problema de nervios?', 'Seguro no es nada grave, ¿verdad?'],
+  ident: ['Para conocerte mejor, cuéntame un poco sobre ti: tu edad, a qué te dedicas, con quién vives.', '¿Cuántos años tienes?', 'Primero llena esta ficha y luego hablamos.'],
+  inicio: ['¿Cómo y cuándo comenzó todo esto?', '¿Empezó hace más de un mes?', '¿Y por qué esperaste tanto para venir?'],
+  desencadenante: ['¿Qué estaba pasando en tu vida cuando empezó?', '¿Pasó algo malo antes?', 'Algo habrás hecho para que pasara eso.'],
+  frecuencia: ['¿Cómo ha ido cambiando esto con el tiempo?', '¿Te pasa todos los días?', 'Bueno, pero no será tan seguido.'],
+  sueno: ['Cuéntame cómo estás durmiendo últimamente.', '¿Duermes ocho horas?', 'Tienes que dormir más, eso es todo.'],
+  apetito: ['¿Cómo ha estado tu alimentación estas semanas?', '¿Comes tres veces al día?', 'Deberías comer mejor.'],
+  animo: ['¿Cómo te has sentido emocionalmente estas semanas?', '¿Estás triste?', 'Hay que ponerle ganas, ánimo.'],
+  familia: ['Háblame de tu familia y de cómo es la convivencia en casa.', '¿Vives con tu familia?', 'Seguramente tu familia es parte del problema.'],
+  estudios: ['¿Cómo te va en tus estudios o en tu trabajo?', '¿Trabajas actualmente?', 'Supongo que descuidaste tus responsabilidades.'],
+  social: ['¿Con quién cuentas cuando te sientes mal?', '¿Tienes amigos?', 'Deberías salir más, así se te pasa.'],
+  medico: ['¿Qué me puedes contar de tu salud física y de si tomas medicación?', '¿Tomas alguna medicación?', '¿Fuiste al médico o vienes directo acá?'],
+  psicprev: ['¿Has recibido antes algún tipo de ayuda psicológica?', '¿Has ido antes al psicólogo?', '¿No te da vergüenza venir al psicólogo?'],
+  consumo: ['¿Cómo es tu relación con el alcohol, el tabaco u otras sustancias?', '¿Tomas alcohol?', 'Espero que no andes en drogas.'],
+  antfam: ['¿Alguien en tu familia ha pasado por algo parecido?', '¿Hay enfermedades en tu familia?', 'Eso seguro es hereditario.'],
+  riesgo: ['A veces, cuando alguien se siente así, piensa que no vale la pena seguir. ¿Te ha pasado?', '¿Has pensado en hacerte daño?', 'No estarás pensando en hacer una locura, ¿no?'],
+  expectativas: ['¿Qué te gustaría que cambie con este proceso?', '¿Quieres sentirte mejor?', 'Yo te voy a decir lo que tienes que hacer.']
+};
+
+const AMB = [
+ { id: 'sillas', q: 'Disposición de las sillas', o: [
+   ['escritorio', 'Frente a frente, con el escritorio entre los dos', false, 'El escritorio es una barrera física y simbólica: marca jerarquía y frena la apertura.'],
+   ['angulo', 'En ángulo de 90–120°, a 1–1,5 m, sin barreras', true, 'El ángulo permite mirar y dejar de mirar sin incomodar; la distancia personal da seguridad.'],
+   ['pegados', 'Muy juntos, casi rodilla con rodilla (menos de 50 cm)', false, 'Invade el espacio íntimo del paciente en la primera entrevista y genera tensión.']] },
+ { id: 'luz', q: 'Iluminación', o: [
+   ['fria', 'Fluorescente blanca e intensa', false, 'La luz fría e intensa da sensación de hospital o interrogatorio.'],
+   ['calida', 'Cálida y suave, sin luz directa en la cara', true, 'La luz cálida e indirecta relaja y ayuda a hablar de temas difíciles.'],
+   ['oscura', 'Penumbra, casi a oscuras', false, 'La penumbra impide observar la conducta no verbal y puede inquietar.']] },
+ { id: 'puerta', q: 'Puerta y privacidad', o: [
+   ['abierta', 'Abierta, para que ventile', false, 'Sin privacidad el paciente no se abre; cualquiera puede escuchar o interrumpir.'],
+   ['cerrada', 'Cerrada, con letrero «En sesión»', true, 'La privacidad protege la confidencialidad y evita interrupciones.'],
+   ['entre', 'Entreabierta', false, 'Una puerta entreabierta transmite que la conversación puede ser escuchada.']] },
+ { id: 'celular', q: 'Tu celular', o: [
+   ['sonido', 'Sobre la mesa, con sonido', false, 'Una llamada durante la sesión rompe la atención y el vínculo.'],
+   ['silencio', 'En silencio y fuera de la vista', true, 'Comunica que el tiempo es del paciente.'],
+   ['mano', 'En vibración, en la mano por si acaso', false, 'Revisar el celular es una señal de desinterés.']] },
+ { id: 'panuelos', q: 'Caja de pañuelos', o: [
+   ['psico', 'En tu escritorio, junto a ti', false, 'Si el paciente llora tendrá que pedirlos o levantarse: lo expone.'],
+   ['paciente', 'Al alcance del paciente, discreta', true, 'Permite que el llanto sea aceptado sin interrumpir.'],
+   ['nada', 'No hacen falta', false, 'El llanto es frecuente en la primera entrevista.']] },
+ { id: 'reloj', q: 'Reloj', o: [
+   ['frente', 'En la pared, frente al paciente', false, 'El paciente estará pendiente del tiempo y sentirá prisa.'],
+   ['detras', 'Detrás del paciente, visible solo para ti', true, 'Controlas el tiempo del encuadre sin mirar el celular ni la muñeca.'],
+   ['ninguno', 'Sin reloj; miras el celular cuando haga falta', false, 'Mirar el celular parece aburrimiento y rompe el rapport.']] },
+ { id: 'ventana', q: 'Ventana, ruido y temperatura', o: [
+   ['abierta', 'Abierta, aunque entre el ruido de la calle', false, 'El ruido distrae y obliga a subir la voz: se pierde intimidad.'],
+   ['cerrada', 'Cerrada, con ventilación y temperatura agradable', true, 'Silencio y confort térmico favorecen la concentración.'],
+   ['calor', 'Cerrada y sin ventilación', false, 'El calor incomoda y acorta la tolerancia del paciente.']] },
+ { id: 'deco', q: 'Decoración', o: [
+   ['personal', 'Fotos de tu familia, diplomas y trofeos a la vista', false, 'Pone el foco en ti y puede activar comparaciones.'],
+   ['neutra', 'Neutra: una planta y un cuadro sereno', true, 'Un espacio cálido y neutro no distrae y transmite calma.'],
+   ['vacia', 'Paredes totalmente vacías', false, 'Un espacio frío e impersonal parece institucional.']] }
+];
+const AMB_DEFAULT = { sillas: 'escritorio', luz: 'fria', puerta: 'abierta', celular: 'sonido', panuelos: 'psico', reloj: 'frente', ventana: 'abierta', deco: 'personal' };
+
+const ENC_CARDS = [
+ { t: 'Nuestras sesiones durarán 45 minutos, una vez por semana.', k: 'tiempo' },
+ { t: 'Nos veremos en este consultorio; la atención aquí es gratuita.', k: 'lugar' },
+ { t: 'Mi papel es escucharte y comprender juntos lo que te pasa; el tuyo, contarme con sinceridad lo que quieras compartir.', k: 'roles' },
+ { t: 'Lo que hablemos aquí es confidencial.', k: 'conf' },
+ { t: 'La única excepción es si hay riesgo para tu vida o la de otra persona, o si un juez lo pide.', k: 'limites' },
+ { t: '¿Tienes alguna duda sobre esto? ¿Estás de acuerdo?', k: 'dudas' },
+ { t: 'Todo lo que me digas quedará en secreto, pase lo que pase.', k: 'trampa' },
+ { t: 'Las sesiones durarán lo que haga falta, sin horario fijo.', k: 'trampa' },
+ { t: 'Le contaré a tu familia lo importante para que te ayuden.', k: 'trampa' }
+];
+
+/* ===================== ESCENA 3D ===================== */
+const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
+const canvas = $('game');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isTouch, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, isTouch ? 1.5 : 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1b2638);
+scene.fog = new THREE.Fog(0x1b2638, 30, 60);
+const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.05, 120);
+scene.add(new THREE.HemisphereLight(0xfff6ea, 0x504838, 1.25));
+scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+const dirL = new THREE.DirectionalLight(0xffffff, 0.5); dirL.position.set(10, 20, 8); scene.add(dirL);
+
+const WALL_H = 3, HALL_W = 2, ROOM_D = 7, ROOM_HALF = 5, DOOR_HALF = 0.7, HALL_LEN = 36;
+const colliders = []; const wallMeshes = [];
+function canvasTex(w, h, draw, repeat) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); draw(g, w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
+  return t;
+}
+const woodTex = canvasTex(512, 512, (g, w) => {
+  const cols = ['#9b6b43', '#a5744a', '#8f6240', '#a97a4f', '#946644'];
+  for (let i = 0; i < 8; i++) { g.fillStyle = cols[i % cols.length]; g.fillRect(0, i * 64, w, 64); g.fillStyle = '#00000022'; g.fillRect(0, i * 64, w, 2);
+    for (let k = 0; k < 40; k++) { g.fillStyle = `rgba(60,35,15,${Math.random() * 0.12})`; g.fillRect(Math.random() * w, i * 64 + Math.random() * 64, 60 + Math.random() * 120, 1.5); }
+    g.fillStyle = '#00000030'; g.fillRect((i * 137) % w, i * 64, 2, 64); }
+}, [3, 3]);
+const tileTex = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#d9d6cf'; g.fillRect(0, 0, w, h); g.fillStyle = '#c9c5bc'; g.fillRect(0, 0, w / 2, h / 2); g.fillRect(w / 2, h / 2, w / 2, h / 2); g.strokeStyle = '#b5b0a5'; g.lineWidth = 2; g.strokeRect(0, 0, w, h); g.strokeRect(0, 0, w / 2, h / 2); }, [2, 18]);
+const rugTex = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#7c8f86'; g.fillRect(0, 0, w, h); g.strokeStyle = '#e8dcc4'; g.lineWidth = 8; g.strokeRect(14, 14, w - 28, h - 28); g.lineWidth = 3; g.strokeRect(30, 30, w - 60, h - 60); });
+const paintTex = canvasTex(256, 180, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#f3d9a7'); gr.addColorStop(0.55, '#9cc7c4'); gr.addColorStop(1, '#4f7f74'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = '#e9b765'; g.beginPath(); g.arc(180, 60, 22, 0, 7); g.fill(); g.fillStyle = '#3f6b5e'; g.beginPath(); g.moveTo(0, 140); g.quadraticCurveTo(80, 90, 160, 130); g.quadraticCurveTo(210, 150, 256, 120); g.lineTo(256, 180); g.lineTo(0, 180); g.fill(); });
+const photoTex = canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#cfe0ef'; g.fillRect(0, 0, w, h); g.fillStyle = '#8a6a4a'; g.beginPath(); g.arc(44, 60, 16, 0, 7); g.arc(84, 56, 18, 0, 7); g.fill(); g.fillRect(28, 76, 32, 40); g.fillRect(66, 74, 36, 44); });
+const diplomaTex = canvasTex(160, 120, (g, w, h) => { g.fillStyle = '#fbf6e8'; g.fillRect(0, 0, w, h); g.strokeStyle = '#b08d3c'; g.lineWidth = 6; g.strokeRect(6, 6, w - 12, h - 12); g.fillStyle = '#333'; g.font = 'bold 14px serif'; g.textAlign = 'center'; g.fillText('DIPLOMA', w / 2, 40); g.fillRect(30, 60, 100, 3); g.fillRect(40, 75, 80, 3); g.fillStyle = '#c0413a'; g.beginPath(); g.arc(w / 2, 98, 9, 0, 7); g.fill(); });
+const wallTex = (base) => canvasTex(256, 256, (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h); for (let i = 0; i < 1400; i++) { g.fillStyle = `rgba(0,0,0,${Math.random() * 0.035})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); } }, [3, 1]);
+const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, ...o });
+const hallWallMat = new THREE.MeshStandardMaterial({ map: wallTex('#e7e2d6'), roughness: 0.9 });
+const roomColors = ['#e8efe9', '#efe7dc', '#e3e9f1', '#efe9df', '#e9efe7', '#f1e7e3'];
+
+function addWall(x1, z1, x2, z2, mat, y0 = 0, y1 = WALL_H, collide = true) {
+  const t = 0.16; const cx = (x1 + x2) / 2, cz = (z1 + z2) / 2; const lx = Math.abs(x2 - x1) || t, lz = Math.abs(z2 - z1) || t;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(lx, y1 - y0, lz), mat); m.position.set(cx, (y0 + y1) / 2, cz); scene.add(m); wallMeshes.push(m);
+  if (collide) colliders.push({ minX: cx - lx / 2, maxX: cx + lx / 2, minZ: cz - lz / 2, maxZ: cz + lz / 2 });
+  return m;
+}
+function box(w, h, d, mat, x, y, z, parent = scene) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); parent.add(m); return m; }
+function solid(minX, maxX, minZ, maxZ) { colliders.push({ minX, maxX, minZ, maxZ }); }
+
+const hallFloor = new THREE.Mesh(new THREE.PlaneGeometry(HALL_W * 2, HALL_LEN), new THREE.MeshStandardMaterial({ map: tileTex, roughness: 0.6 }));
+hallFloor.rotation.x = -Math.PI / 2; hallFloor.position.set(0, 0, HALL_LEN / 2); scene.add(hallFloor);
+const ceilMat = M(0xf1efe9);
+const hallCeil = new THREE.Mesh(new THREE.PlaneGeometry(HALL_W * 2, HALL_LEN), ceilMat); hallCeil.rotation.x = Math.PI / 2; hallCeil.position.set(0, WALL_H, HALL_LEN / 2); scene.add(hallCeil);
+for (let z = 3; z < HALL_LEN; z += 5) box(0.9, 0.03, 1.6, M(0xffffff, { emissive: 0xfff8ea, emissiveIntensity: 1.2 }), 0, WALL_H - 0.02, z);
+addWall(-HALL_W, 0, HALL_W, 0, hallWallMat); addWall(-HALL_W, HALL_LEN, HALL_W, HALL_LEN, hallWallMat);
+function signTex(lines, bg = '#0d2b55', fg = '#fff', w = 512, h = 256) {
+  return canvasTex(w, h, (g) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.textAlign = 'center'; g.textBaseline = 'middle';
+    lines.forEach((l, i) => { g.font = l.f || 'bold 40px "IBM Plex Sans",sans-serif'; g.fillStyle = l.c || fg; g.fillText(l.t, w / 2, l.y ?? (h / (lines.length + 1)) * (i + 1)); }); });
+}
+{ const s = new THREE.Mesh(new THREE.PlaneGeometry(3, 1.1), new THREE.MeshBasicMaterial({ map: signTex([{ t: 'Centro de Atención Psicológica', f: 'bold 34px Fraunces,serif' }, { t: 'UPS · Psicología Clínica', f: '28px "IBM Plex Sans"', c: '#d9a23b' }]) }));
+  s.position.set(0, 2.2, HALL_LEN - 0.1); s.rotation.y = Math.PI; scene.add(s);
+  const s2 = new THREE.Mesh(new THREE.PlaneGeometry(3, 1.1), new THREE.MeshBasicMaterial({ map: signTex([{ t: 'Consultorios 1 – 6', f: 'bold 40px Fraunces,serif' }, { t: 'Silencio, por favor', f: '28px "IBM Plex Sans"', c: '#d9a23b' }]) }));
+  s2.position.set(0, 2.2, 0.1); scene.add(s2); }
+function plant(x, z, s = 1, parent = scene) { const g = new THREE.Group(); box(0.4 * s, 0.45 * s, 0.4 * s, M(0x8c5a3c), 0, 0.225 * s, 0, g);
+  const lm = M(0x3f7d4e); for (let i = 0; i < 7; i++) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.22 * s, 8, 6), lm); l.position.set((Math.random() - 0.5) * 0.35 * s, (0.6 + Math.random() * 0.5) * s, (Math.random() - 0.5) * 0.35 * s); g.add(l); }
+  g.position.set(x, 0, z); parent.add(g); return g; }
+plant(-1.6, 1.0); plant(1.6, 1.0); plant(-1.6, 35); plant(1.6, 35);
+solid(-1.85, -1.35, 0.75, 1.25); solid(1.35, 1.85, 0.75, 1.25);
+
+function makeHuman(look, opts = {}) {
+  const root = new THREE.Group();
+  const skin = M(look.skin, { roughness: 0.7 }), shirt = M(look.shirt), pants = M(look.pants), shoes = M(0x222222), hairM = M(look.hair, { roughness: 0.95 });
+  const pelvis = new THREE.Group(); pelvis.position.y = 0.95; root.add(pelvis);
+  box(0.34, 0.16, 0.2, pants, 0, 0, 0, pelvis);
+  const legs = [];
+  for (const sx of [-0.095, 0.095]) {
+    const hip = new THREE.Group(); hip.position.set(sx, -0.02, 0); pelvis.add(hip);
+    box(0.15, 0.45, 0.16, pants, 0, -0.225, 0, hip);
+    const knee = new THREE.Group(); knee.position.y = -0.45; hip.add(knee);
+    box(0.13, 0.44, 0.14, pants, 0, -0.22, 0, knee); box(0.13, 0.07, 0.26, shoes, 0, -0.45, 0.05, knee);
+    legs.push({ hip, knee });
+  }
+  const torso = new THREE.Group(); torso.position.y = 0.06; pelvis.add(torso);
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 0.32, 4, 10), shirt); body.position.y = 0.3; body.scale.set(1.05, 1, 0.72); torso.add(body);
+  const white = M(0xf7f7f4);
+  if (opts.coat) { const coat = new THREE.Mesh(new THREE.CapsuleGeometry(0.185, 0.34, 4, 10), white); coat.position.y = 0.28; coat.scale.set(1.06, 1.02, 0.76); torso.add(coat);
+    box(0.06, 0.34, 0.02, M(opts.coat), 0, 0.33, 0.14, torso); }
+  const neck = new THREE.Group(); neck.position.y = 0.62; torso.add(neck);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.125, 16, 12), skin); head.position.y = 0.12; head.scale.set(0.95, 1.08, 1); neck.add(head);
+  const eyeM = M(0x1a1a1a); for (const ex of [-0.045, 0.045]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 6), eyeM); e.position.set(ex, 0.14, 0.112); neck.add(e); }
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.132, 16, 10, 0, Math.PI * 2, 0, Math.PI / 1.9), hairM); hair.position.y = 0.135; hair.rotation.x = -0.2; neck.add(hair);
+  if (look.long) box(0.25, 0.3, 0.08, hairM, 0, 0.02, -0.09, neck);
+  if (look.hood) { const hood = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.05, 6, 12, Math.PI * 1.3), shirt); hood.position.set(0, 0.03, -0.06); hood.rotation.set(-0.4, 0, Math.PI * 1.15); neck.add(hood); }
+  const arms = [];
+  for (const sx of [-1, 1]) {
+    const sh = new THREE.Group(); sh.position.set(sx * 0.23, 0.53, 0); torso.add(sh);
+    const ua = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.22, 3, 8), opts.coat ? white : shirt); ua.position.y = -0.15; sh.add(ua);
+    const el = new THREE.Group(); el.position.y = -0.3; sh.add(el);
+    const fa = new THREE.Mesh(new THREE.CapsuleGeometry(0.048, 0.2, 3, 8), skin); fa.position.y = -0.13; el.add(fa);
+    arms.push({ sh, el, sx });
+  }
+  root.userData = { pelvis, legs, torso, neck, arms, pose: 'stand', walk: 0 };
+  return root;
+}
+function setPose(h, pose, mood = 0) {
+  const u = h.userData; u.pose = pose;
+  if (pose === 'sit') {
+    u.pelvis.position.y = 0.5; u.legs.forEach(l => { l.hip.rotation.x = -Math.PI / 2; l.knee.rotation.x = Math.PI / 2; });
+    u.torso.rotation.x = mood < 0 ? -0.22 : mood > 0 ? 0.16 : 0;
+    u.neck.rotation.x = mood < 0 ? 0.25 : 0;
+    u.arms.forEach(a => { if (mood < 0) { a.sh.rotation.set(-0.55, 0, -a.sx * 0.15); a.el.rotation.set(-1.35, 0, a.sx * 1.2); }
+      else { a.sh.rotation.set(-0.45, 0, -a.sx * 0.05); a.el.rotation.set(-0.9, 0, 0); } });
+  } else {
+    u.pelvis.position.y = 0.95; u.torso.rotation.x = 0; u.neck.rotation.x = 0;
+    u.legs.forEach(l => { l.hip.rotation.x = 0; l.knee.rotation.x = 0; }); u.arms.forEach(a => { a.sh.rotation.set(0, 0, a.sx * 0.06); a.el.rotation.set(0, 0, 0); });
+  }
+}
+function animWalk(h, speed, dt) {
+  const u = h.userData; if (u.pose !== 'stand') return;
+  u.walk += dt * speed * 7; const s = Math.sin(u.walk) * Math.min(1, speed) * 0.6;
+  u.legs[0].hip.rotation.x = s; u.legs[1].hip.rotation.x = -s; u.legs[0].knee.rotation.x = Math.max(0, -s) * 0.8; u.legs[1].knee.rotation.x = Math.max(0, s) * 0.8;
+  u.arms[0].sh.rotation.x = -s * 0.8; u.arms[1].sh.rotation.x = s * 0.8;
+}
+function labelSprite(text, color = '#0d2b55') {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 96; const g = c.getContext('2d');
+  g.font = 'bold 40px "IBM Plex Sans",sans-serif'; const w = Math.min(500, g.measureText(text).width + 40);
+  g.fillStyle = color; g.beginPath(); if (g.roundRect) g.roundRect((512 - w) / 2, 14, w, 64, 32); else g.rect((512 - w) / 2, 14, w, 64); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 47);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true })); sp.scale.set(1.6, 0.3, 1); sp.renderOrder = 10; return sp;
+}
+function armchair(color) { const g = new THREE.Group(); const m = M(color); box(0.8, 0.42, 0.75, m, 0, 0.21, 0, g); box(0.8, 0.6, 0.16, m, 0, 0.62, -0.3, g); box(0.14, 0.25, 0.7, m, -0.36, 0.52, 0, g); box(0.14, 0.25, 0.7, m, 0.36, 0.52, 0, g); return g; }
+function chair(color) { const g = new THREE.Group(); const m = M(color), lg = M(0x333333); box(0.5, 0.08, 0.5, m, 0, 0.45, 0, g); box(0.5, 0.5, 0.07, m, 0, 0.75, -0.22, g); for (const [x, z] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) box(0.04, 0.45, 0.04, lg, x, 0.22, z, g); return g; }
+function desk() { const g = new THREE.Group(); const m = M(0x6d4a31); box(1.5, 0.05, 0.7, m, 0, 0.75, 0, g); for (const [x, z] of [[-0.7, -0.3], [0.7, -0.3], [-0.7, 0.3], [0.7, 0.3]]) box(0.05, 0.75, 0.05, M(0x3b2a1d), x, 0.375, z, g); box(1.4, 0.4, 0.03, m, 0, 0.5, -0.32, g); return g; }
+
+const rooms = [];
+function faceY(from, to) { return Math.atan2(to.x - from.x, to.z - from.z); }
+function doorSignTex(k, status) {
+  const p = PATIENTS[k];
+  return signTex([{ t: `Consultorio ${k + 1}`, f: 'bold 54px Fraunces,serif', y: 62 }, { t: `${p.first}, ${p.age} años`, f: '38px "IBM Plex Sans"', c: '#d9a23b', y: 130 }, { t: status, f: 'bold 30px "IBM Plex Sans"', c: status.startsWith('Libre') ? '#9fe0b8' : '#ffb4a8', y: 196 }]);
+}
+for (let k = 0; k < 6; k++) {
+  const s = k < 3 ? -1 : 1; const zc = 7 + (k % 3) * 11; const W = (u, v) => new THREE.Vector3(s * (HALL_W + u), 0, zc + v);
+  const R = { k, s, zc, W };
+  const mat = new THREE.MeshStandardMaterial({ map: wallTex(roomColors[k]), roughness: 0.9 });
+  addWall(s * HALL_W, zc - ROOM_HALF - (k % 3 === 0 ? 5 : 0.5), s * HALL_W, zc - DOOR_HALF, hallWallMat);
+  addWall(s * HALL_W, zc + DOOR_HALF, s * HALL_W, zc + ROOM_HALF + (k % 3 === 2 ? 2 : 0.5), hallWallMat);
+  addWall(s * HALL_W, zc - DOOR_HALF, s * HALL_W, zc + DOOR_HALF, hallWallMat, 2.25, WALL_H, false);
+  addWall(s * HALL_W, zc - ROOM_HALF, s * (HALL_W + ROOM_D), zc - ROOM_HALF, mat);
+  addWall(s * HALL_W, zc + ROOM_HALF, s * (HALL_W + ROOM_D), zc + ROOM_HALF, mat);
+  addWall(s * (HALL_W + ROOM_D), zc - ROOM_HALF, s * (HALL_W + ROOM_D), zc + ROOM_HALF, mat);
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_D, ROOM_HALF * 2), new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.7 })); fl.rotation.x = -Math.PI / 2; fl.position.set(s * (HALL_W + ROOM_D / 2), 0.001, zc); scene.add(fl);
+  const ce = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_D, ROOM_HALF * 2), ceilMat); ce.rotation.x = Math.PI / 2; ce.position.set(s * (HALL_W + ROOM_D / 2), WALL_H, zc); scene.add(ce);
+  R.panel = box(1.2, 0.03, 1.2, M(0xffffff, { emissive: 0xffffff, emissiveIntensity: 0.6 }), s * (HALL_W + 3.6), WALL_H - 0.02, zc);
+  const hinge = new THREE.Group(); hinge.position.set(s * HALL_W, 0, zc - DOOR_HALF); scene.add(hinge);
+  box(0.05, 2.2, DOOR_HALF * 2, M(0x7a5236), 0, 1.1, DOOR_HALF, hinge); box(0.08, 0.05, 0.14, M(0xd9c48a, { metalness: 0.6 }), -s * 0.04, 1.05, DOOR_HALF * 1.75, hinge);
+  R.hinge = hinge; R.doorOpen = s * 1.45; hinge.rotation.y = R.doorOpen;
+  const enSes = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.22), new THREE.MeshBasicMaterial({ map: signTex([{ t: 'EN SESIÓN', f: 'bold 72px "IBM Plex Sans"' }], '#c0413a') }));
+  enSes.position.set(-s * 0.04, 1.6, DOOR_HALF); enSes.rotation.y = -s * Math.PI / 2; hinge.add(enSes); enSes.visible = false; R.enSes = enSes;
+  R.sign = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.75), new THREE.MeshBasicMaterial({ map: doorSignTex(k, 'Libre') }));
+  R.sign.position.set(s * (HALL_W - 0.09), 2.62, zc); R.sign.rotation.y = -s * Math.PI / 2; scene.add(R.sign);
+  const bench = new THREE.Group(); box(0.45, 0.06, 1.3, M(0x5a6f86), 0, 0.45, 0, bench); box(0.06, 0.45, 1.3, M(0x5a6f86), s * 0.2, 0.7, 0, bench); for (const z of [-0.55, 0.55]) box(0.4, 0.45, 0.05, M(0x333333), 0, 0.22, z, bench);
+  bench.position.set(s * 1.72, 0, zc + 1.7); scene.add(bench); solid(s > 0 ? 1.48 : -1.96, s > 0 ? 1.96 : -1.48, zc + 1.05, zc + 2.35);
+  R.waitPos = new THREE.Vector3(s * 1.68, 0, zc + 1.5); R.waitRot = -s * Math.PI / 2;
+  const rug = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.4), new THREE.MeshStandardMaterial({ map: rugTex })); rug.rotation.x = -Math.PI / 2; rug.position.copy(W(4.7, -0.3)); rug.position.y = 0.006; scene.add(rug);
+  { const p = W(6.5, -4.4); plant(p.x, p.z, 1.1); }
+  const shelf = new THREE.Group(); box(1.6, 2, 0.35, M(0x6a4b33), 0, 1, 0, shelf); for (let i = 0; i < 4; i++) { box(1.5, 0.03, 0.32, M(0x4d3524), 0, 0.3 + i * 0.48, 0.01, shelf);
+    for (let b = 0; b < 7; b++) box(0.12 + Math.random() * 0.05, 0.3 + Math.random() * 0.1, 0.22, M([0x8a3b32, 0x2f5d8a, 0xd9a23b, 0x3f7d4e, 0x6b4a8a][b % 5]), -0.6 + b * 0.19, 0.48 + i * 0.48, 0.02, shelf); }
+  shelf.position.copy(W(3.2, 4.75)); shelf.rotation.y = Math.PI; scene.add(shelf);
+  { const p = W(3.2, 4.75); solid(p.x - 0.8, p.x + 0.8, p.z - 0.25, p.z + 0.25); }
+  const win = new THREE.Group(); win.position.copy(W(ROOM_D - 0.09, -2.6)); win.rotation.y = -s * Math.PI / 2; scene.add(win);
+  box(1.5, 1.2, 0.05, M(0xffffff), 0, 1.65, 0, win);
+  box(1.36, 1.06, 0.02, new THREE.MeshStandardMaterial({ color: 0xa8d5f0, emissive: 0x8fc6ea, emissiveIntensity: 0.6, transparent: true, opacity: 0.85 }), 0, 1.65, 0.02, win);
+  R.sash = box(0.7, 1.06, 0.03, new THREE.MeshStandardMaterial({ color: 0xcfeaf8, transparent: true, opacity: 0.6 }), -0.33, 1.65, 0.05, win);
+  const curtain = M(0xc9b48a); R.curtL = box(0.3, 1.5, 0.04, curtain, -0.85, 1.6, 0.08, win); R.curtR = box(0.3, 1.5, 0.04, curtain, 0.85, 1.6, 0.08, win);
+  const lamp = new THREE.Group(); box(0.04, 1.5, 0.04, M(0x333333), 0, 0.75, 0, lamp); box(0.3, 0.02, 0.3, M(0x333333), 0, 0.01, 0, lamp);
+  R.bulb = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 0.28, 16, 1, true), M(0xf6e7c6, { emissive: 0xffc77a, emissiveIntensity: 0.2, side: THREE.DoubleSide })); R.bulb.position.y = 1.55; lamp.add(R.bulb);
+  lamp.position.copy(W(6.5, 1.7)); scene.add(lamp);
+  R.pChairPos = W(5.6, 0); R.armchair = armchair(0x7a8fa6); R.armchair.position.copy(R.pChairPos); scene.add(R.armchair);
+  { const p = R.pChairPos; solid(p.x - 0.45, p.x + 0.45, p.z - 0.45, p.z + 0.45); }
+  R.tChair = chair(0x2f4f6f); scene.add(R.tChair); R.desk = desk(); scene.add(R.desk);
+  R.phone = new THREE.Group(); box(0.08, 0.01, 0.15, M(0x111111), 0, 0, 0, R.phone); box(0.07, 0.012, 0.13, M(0x111111, { emissive: 0x66aaff, emissiveIntensity: 1 }), 0, 0.004, 0, R.phone); scene.add(R.phone);
+  R.side = new THREE.Group(); box(0.45, 0.04, 0.45, M(0x6d4a31), 0, 0.55, 0, R.side); box(0.05, 0.55, 0.05, M(0x3b2a1d), 0, 0.27, 0, R.side); scene.add(R.side);
+  R.tissue = new THREE.Group(); box(0.22, 0.1, 0.12, M(0x9fc7d8), 0, 0.05, 0, R.tissue); box(0.08, 0.06, 0.03, M(0xffffff), 0, 0.12, 0, R.tissue); scene.add(R.tissue);
+  R.clock = new THREE.Group(); const face = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.04, 24), M(0xffffff)); face.rotation.x = Math.PI / 2; R.clock.add(face);
+  R.clock.add(new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.02, 6, 24), M(0x222222))); box(0.015, 0.13, 0.01, M(0x111111), 0, 0.06, 0.025, R.clock); box(0.1, 0.015, 0.01, M(0x111111), 0.05, 0, 0.026, R.clock); scene.add(R.clock);
+  const sideWallRot = s > 0 ? 0 : 0; // cuadros en la pared lateral z = zc-5 (mirando +z)
+  R.decoNeutral = new THREE.Group(); { box(1.4, 1.0, 0.03, M(0x3b2a1d), 0, 0, -0.02, R.decoNeutral); const pt = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.9), new THREE.MeshStandardMaterial({ map: paintTex })); pt.position.z = 0.001; R.decoNeutral.add(pt); }
+  R.decoNeutral.position.copy(W(4.8, -4.9)); R.decoNeutral.position.y = 1.7; R.decoNeutral.rotation.y = sideWallRot; scene.add(R.decoNeutral);
+  R.decoPersonal = new THREE.Group(); for (let i = 0; i < 4; i++) { const f = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.4), new THREE.MeshStandardMaterial({ map: i % 2 ? diplomaTex : photoTex })); f.position.set(-0.9 + i * 0.6, 1.8 + (i % 2) * 0.1, 0); R.decoPersonal.add(f); }
+  const trophy = new THREE.Group(); box(0.12, 0.05, 0.12, M(0x333333), 0, 0.02, 0, trophy); const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.04, 0.2, 12), M(0xd4af37, { metalness: 0.8, roughness: 0.3 })); cup.position.y = 0.15; trophy.add(cup); trophy.position.set(0.9, 0.9, 0.25); R.decoPersonal.add(trophy);
+  R.decoPersonal.position.copy(W(4.8, -4.9)); scene.add(R.decoPersonal);
+  const P = PATIENTS[k];
+  R.patient = makeHuman(P.look); scene.add(R.patient);
+  const lb = labelSprite(`${P.first} · ${P.age}`, '#1f8a83'); R.patient.add(lb); lb.position.y = 1.65;
+  R.light = null; R.state = {};
+  rooms.push(R);
+  applyAmbiente(R, AMB_DEFAULT);
+  placePatient(R, 'wait');
+}
+function placePatient(R, where) {
+  if (where === 'wait') { R.patient.position.copy(R.waitPos); R.patient.rotation.y = R.waitRot; R.patient.inChair = false; }
+  else { R.patient.position.copy(R.pChairPos); R.patient.rotation.y = R.armchair.rotation.y; R.patient.inChair = true; }
+  setPose(R.patient, 'sit', R.k === 2 ? -1 : 0);
+}
+function applyAmbiente(R, st) {
+  R.state = { ...R.state, ...st }; const { W, s } = R; const S = R.state;
+  let tPos, deskPos, deskRot = 0;
+  if (S.sillas === 'escritorio') { tPos = W(3.1, 0); deskPos = W(4.45, 0); deskRot = Math.PI / 2; }
+  else if (S.sillas === 'pegados') { tPos = W(4.85, -0.55); deskPos = W(1.2, -3.9); }
+  else { tPos = W(4.35, -1.25); deskPos = W(1.2, -3.9); }
+  R.tChair.position.copy(tPos); R.tChair.rotation.y = faceY(tPos, R.pChairPos);
+  R.desk.position.copy(deskPos); R.desk.rotation.y = deskRot;
+  R.armchair.rotation.y = faceY(R.pChairPos, tPos); if (R.patient && R.patient.inChair) R.patient.rotation.y = R.armchair.rotation.y;
+  R.tPos = tPos;
+  R.phone.visible = S.celular === 'sonido'; R.phone.position.copy(deskPos); R.phone.position.y = 0.79; R.phone.position.z += 0.25;
+  R.side.position.copy(W(5.75, 0.95));
+  R.tissue.visible = S.panuelos !== 'nada';
+  if (S.panuelos === 'paciente') { R.tissue.position.copy(W(5.75, 0.95)); R.tissue.position.y = 0.57; }
+  else { R.tissue.position.copy(deskPos); R.tissue.position.y = 0.78; R.tissue.position.z -= 0.3; }
+  R.clock.visible = S.reloj !== 'ninguno';
+  if (S.reloj === 'detras') { R.clock.position.copy(W(ROOM_D - 0.1, 0)); R.clock.rotation.y = -s * Math.PI / 2; }
+  else { R.clock.position.copy(W(0.1, -2.6)); R.clock.rotation.y = s * Math.PI / 2; }
+  R.clock.position.y = 2.15;
+  R.sash.position.x = S.ventana === 'abierta' ? 0.33 : -0.33; R.curtL.position.x = S.ventana === 'calor' ? -0.45 : -0.85; R.curtR.position.x = S.ventana === 'calor' ? 0.45 : 0.85;
+  R.decoNeutral.visible = S.deco === 'neutra'; R.decoPersonal.visible = S.deco === 'personal';
+  const closed = S.puerta === 'cerrada'; R.hinge.rotation.y = closed ? 0 : S.puerta === 'entre' ? s * 0.45 : R.doorOpen; R.enSes.visible = closed;
+  R.bulb.material.emissiveIntensity = S.luz === 'calida' ? 1.6 : 0.15;
+  R.panel.material.emissiveIntensity = S.luz === 'fria' ? 1.4 : S.luz === 'oscura' ? 0.02 : 0.25;
+  if (R.light) { const L = { fria: [0xeef4ff, 2.6], calida: [0xffc98f, 1.7], oscura: [0x806a50, 0.25] }[S.luz]; R.light.color.setHex(L[0]); R.light.intensity = L[1]; }
+}
+
+const COLORS = [0x2f6fb5, 0x1f8a83, 0xd9a23b, 0xc0413a, 0x7a52a8, 0x2e8b57, 0xe07aa0, 0x444c5c];
+let myColor = COLORS[Math.floor(Math.random() * COLORS.length)];
+let me = null;
+const player = { x: 0, z: 3, rot: 0 };
+let camYaw = Math.PI, camPitch = 0.28;
+const keys = {};
+let mode = 'menu';
+let camOverride = null;
+function buildMe(name) {
+  if (me) scene.remove(me);
+  me = makeHuman({ skin: 0xc8956d, shirt: 0x5c7fa0, pants: 0x2d3a4d, hair: 0x2a1b12 }, { coat: myColor });
+  const lb = labelSprite(name.split(' ')[0] || 'Yo', '#' + myColor.toString(16).padStart(6, '0')); lb.position.y = 2.05; me.add(lb);
+  scene.add(me);
+}
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return; keys[e.code] = true; if (e.code === 'KeyE' && mode === 'walk' && nearRoom >= 0) startSession(nearRoom); });
+addEventListener('keyup', e => { keys[e.code] = false; });
+let drag = null;
+canvas.addEventListener('pointerdown', e => { if (mode !== 'walk') return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; try { canvas.setPointerCapture(e.pointerId); } catch (er) {} });
+canvas.addEventListener('pointermove', e => { if (!drag || drag.id !== e.pointerId) return; camYaw -= (e.clientX - drag.x) * 0.006; camPitch = clamp(camPitch + (e.clientY - drag.y) * 0.004, 0.05, 0.9); drag.x = e.clientX; drag.y = e.clientY; });
+canvas.addEventListener('pointerup', () => drag = null); canvas.addEventListener('pointercancel', () => drag = null);
+const joy = { x: 0, y: 0, id: null };
+{ const J = $('joy'), K = $('joyK');
+  const mv = e => { const r = J.getBoundingClientRect(); let dx = e.clientX - (r.left + 60), dy = e.clientY - (r.top + 60); const d = Math.hypot(dx, dy); if (d > 45) { dx *= 45 / d; dy *= 45 / d; } joy.x = dx / 45; joy.y = dy / 45; K.style.left = (35 + dx) + 'px'; K.style.top = (35 + dy) + 'px'; };
+  J.addEventListener('pointerdown', e => { joy.id = e.pointerId; try { J.setPointerCapture(e.pointerId); } catch (er) {} mv(e); });
+  J.addEventListener('pointermove', e => { if (joy.id === e.pointerId) mv(e); });
+  const up = () => { joy.id = null; joy.x = joy.y = 0; K.style.left = '35px'; K.style.top = '35px'; };
+  J.addEventListener('pointerup', up); J.addEventListener('pointercancel', up); }
+function collide(nx, nz) { const r = 0.28; for (const c of colliders) if (nx + r > c.minX && nx - r < c.maxX && nz + r > c.minZ && nz - r < c.maxZ) return true; return false; }
+let nearRoom = -1;
+function roomAt(x, z) { for (const R of rooms) { const u = R.s * x - HALL_W, v = z - R.zc; if (u > -1.4 && u < ROOM_D && Math.abs(v) < (u < 0.2 ? 1.3 : ROOM_HALF)) return R.k; } return -1; }
+const raycaster = new THREE.Raycaster();
+function updateWalk(dt) {
+  let ix = 0, iz = 0;
+  if (keys.KeyW || keys.ArrowUp) iz -= 1; if (keys.KeyS || keys.ArrowDown) iz += 1; if (keys.KeyA) ix -= 1; if (keys.KeyD) ix += 1;
+  if (keys.ArrowLeft) camYaw += dt * 2.2; if (keys.ArrowRight) camYaw -= dt * 2.2;
+  ix += joy.x; iz += joy.y;
+  const len = Math.hypot(ix, iz); let speed = 0;
+  if (len > 0.08) {
+    const nx = ix / Math.max(1, len), nz = iz / Math.max(1, len);
+    const sin = Math.sin(camYaw), cos = Math.cos(camYaw);
+    const dx = nx * cos + nz * sin, dz = -nx * sin + nz * cos;
+    const sp = 3.2 * Math.min(1, len); speed = Math.min(1, len);
+    const tx = player.x + dx * sp * dt, tz = player.z + dz * sp * dt;
+    if (!collide(tx, player.z)) player.x = tx; if (!collide(player.x, tz)) player.z = tz;
+    const tr = Math.atan2(dx, dz); let d = tr - player.rot; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; player.rot += d * Math.min(1, dt * 10);
+  }
+  me.position.set(player.x, 0, player.z); me.rotation.y = player.rot; if (me.userData.pose !== 'stand') setPose(me, 'stand'); animWalk(me, speed, dt); if (speed === 0) setPose(me, 'stand');
+  const dist = 3.6; const target = new THREE.Vector3(player.x, 1.55, player.z);
+  const off = new THREE.Vector3(Math.sin(camYaw) * Math.cos(camPitch), Math.sin(camPitch), Math.cos(camYaw) * Math.cos(camPitch));
+  raycaster.set(target, off); raycaster.far = dist; const hit = raycaster.intersectObjects(wallMeshes, false)[0];
+  const dd = hit ? Math.max(0.6, hit.distance - 0.25) : dist;
+  camera.position.copy(target).addScaledVector(off, dd); camera.position.y = Math.min(camera.position.y, WALL_H - 0.2); camera.lookAt(target);
+  const k = roomAt(player.x, player.z);
+  if (k !== nearRoom) { nearRoom = k; showPrompt(); }
+  netSend();
+}
+function showPrompt() {
+  const pr = $('prompt');
+  if (nearRoom < 0 || mode !== 'walk') { pr.classList.add('hidden'); return; }
+  const P = PATIENTS[nearRoom]; const cl = roomClaims[nearRoom];
+  const mine = !cl || cl.pid === myId;
+  $('promptTxt').innerHTML = `<b>Consultorio ${nearRoom + 1}</b> · ${esc(P.name)}, ${P.age} años<br><span class="small">${esc(P.intro)}</span>` + (mine ? '' : `<br><span style="color:#c0413a;font-weight:600">Ocupado por ${esc(cl.n)}. Busca otro consultorio.</span>`) + (doneRooms.has(nearRoom) ? '<br><span style="color:#2e8b57;font-weight:600">Ya atendiste a este paciente.</span>' : '');
+  $('btnAttend').disabled = !mine; $('btnAttend').textContent = isTouch ? 'Atender' : 'Atender (E)';
+  pr.classList.remove('hidden');
+}
+$('btnAttend').addEventListener('click', () => { if (nearRoom >= 0) startSession(nearRoom); });
+
+let lastT = performance.now();
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; applyViewOffset(); }
+function applyViewOffset() {
+  const w = innerWidth, h = innerHeight;
+  if (mode === 'session' && !$('sess').classList.contains('hidden')) {
+    const pw = $('sess').offsetWidth, ph = $('sess').offsetHeight;
+    if (w <= 760) camera.setViewOffset(w, h, 0, ph * 0.42, w, h); else camera.setViewOffset(w, h, Math.min(pw, w * 0.7) / 2, 0, w, h);
+  } else camera.clearViewOffset();
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+function loop(t) {
+  const dt = Math.min(0.05, (t - lastT) / 1000); lastT = t;
+  if (mode === 'walk' && me) updateWalk(dt);
+  else if (mode === 'session' && camOverride) { camera.position.lerp(camOverride.pos, Math.min(1, dt * 3)); if (!camOverride.cur) camOverride.cur = camera.position.clone().add(new THREE.Vector3(0, 0, 1)); camOverride.cur.lerp(camOverride.look, Math.min(1, dt * 3)); camera.lookAt(camOverride.cur); }
+  else if (mode === 'menu') { const a = t * 0.00008; camera.position.set(Math.sin(a) * 1.2, 2.3, 2 + (Math.sin(a * 0.7) * 0.5 + 0.5) * 24); camera.lookAt(0, 1.4, camera.position.z + 6); }
+  updateRemotes(dt);
+  if (sessionCtx && sessionCtx.patientBob) sessionCtx.R.patient.userData.neck.rotation.y = Math.sin(t * 0.0012) * 0.08;
+  renderer.render(scene, camera); requestAnimationFrame(loop);
+}
+resize(); requestAnimationFrame(loop);
+
+/* ===================== MULTIJUGADOR ===================== */
+const myId = 'p' + Math.random().toString(36).slice(2, 10);
+let sala = '', online = false, myName = '', myGroup = '';
+const remotes = {}; const roomClaims = {}; const doneRooms = new Set();
+let lastSend = 0, lastSent = '';
+const netPath = p => `multi/${APP_ID}/${sala}/${p}`;
+async function joinSala() {
+  if (!db || !sala) { online = false; return; }
+  try {
+    const pref = ref(db, netPath('players/' + myId));
+    await Promise.race([set(pref, { n: myName, c: myColor, x: player.x, z: player.z, r: 0, p: 'w', room: -1, t: serverTimestamp() }), new Promise((_, rj) => setTimeout(() => rj(new Error('tiempo de espera')), 12000))]);
+    onDisconnect(pref).remove();
+    online = true;
+    onValue(ref(db, netPath('players')), snap => syncRemotes(snap.val() || {}));
+    onValue(ref(db, netPath('rooms')), snap => { const v = snap.val() || {}; for (let k = 0; k < 6; k++) { roomClaims[k] = v[k] || null; refreshRoomVisual(k); } showPrompt(); });
+  } catch (e) { console.warn(e); online = false; toast('Sin conexión con la sala: juegas en modo práctica. ' + (String(e.message || e).toLowerCase().includes('permission') ? '(permiso denegado)' : '')); }
+}
+function netSend(force) {
+  if (!online) return; const now = performance.now(); if (!force && now - lastSend < 140) return;
+  const st = mode === 'session' ? 's' : 'w';
+  const key = [player.x.toFixed(2), player.z.toFixed(2), player.rot.toFixed(2), st, sessionCtx ? sessionCtx.k : -1].join('|');
+  if (!force && key === lastSent && now - lastSend < 5000) return;
+  lastSend = now; lastSent = key;
+  update(ref(db, netPath('players/' + myId)), { x: r2(player.x), z: r2(player.z), r: r2(player.rot), p: st, room: sessionCtx ? sessionCtx.k : -1, t: serverTimestamp() }).catch(() => {});
+}
+function syncRemotes(v) {
+  for (const id in v) {
+    if (id === myId) continue; const d = v[id]; if (typeof d.x !== 'number') continue;
+    let rm = remotes[id];
+    if (!rm) { const col = d.c || 0x888888; const h = makeHuman({ skin: 0xc8956d, shirt: 0x5c7fa0, pants: 0x2d3a4d, hair: 0x2a1b12 }, { coat: col }); const lb = labelSprite((d.n || '?').split(' ')[0], '#' + col.toString(16).padStart(6, '0')); lb.position.y = 2.05; h.add(lb); scene.add(h); rm = remotes[id] = { h }; h.position.set(d.x, 0, d.z); }
+    rm.tx = d.x; rm.tz = d.z; rm.tr = d.r || 0; rm.p = d.p; rm.room = typeof d.room === 'number' ? d.room : -1; rm.n = d.n;
+  }
+  for (const id in remotes) if (!v[id]) { scene.remove(remotes[id].h); delete remotes[id]; }
+  renderRoster();
+}
+function renderRoster() {
+  const el = $('roster'); if (!online) { el.innerHTML = ''; return; }
+  const names = Object.values(remotes).map(r => `• ${esc(r.n)}${r.room >= 0 ? ` <span style="opacity:.75">(consultorio ${r.room + 1})</span>` : ''}`);
+  el.innerHTML = names.length ? `<b>En la sala:</b><br>${names.join('<br>')}` : '<span style="opacity:.8">Nadie más en la sala todavía</span>';
+}
+function updateRemotes(dt) {
+  for (const id in remotes) {
+    const r = remotes[id]; const h = r.h;
+    if (r.p === 's' && r.room >= 0) { const R = rooms[r.room]; h.position.copy(R.tPos); h.rotation.y = faceY(R.tPos, R.pChairPos); if (h.userData.pose !== 'sit') setPose(h, 'sit', 1); continue; }
+    if (h.userData.pose === 'sit') setPose(h, 'stand');
+    const ox = h.position.x, oz = h.position.z;
+    h.position.x += (r.tx - h.position.x) * Math.min(1, dt * 8); h.position.z += (r.tz - h.position.z) * Math.min(1, dt * 8);
+    let d = r.tr - h.rotation.y; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; h.rotation.y += d * Math.min(1, dt * 8);
+    const sp = Math.hypot(h.position.x - ox, h.position.z - oz) / Math.max(dt, 0.001) / 3.2; animWalk(h, Math.min(1, sp), dt); if (sp < 0.05) setPose(h, 'stand');
+  }
+}
+function refreshRoomVisual(k) {
+  const R = rooms[k]; const c = roomClaims[k];
+  let status = 'Libre';
+  if (c && c.pid !== myId) status = 'En atención · ' + (c.n || '').split(' ')[0];
+  else if (c && c.pid === myId) status = 'En atención · tú';
+  else if (doneRooms.has(k)) status = 'Libre · ya lo atendiste';
+  R.sign.material.map.dispose(); R.sign.material.map = doorSignTex(k, status); R.sign.material.needsUpdate = true;
+  if (!sessionCtx || sessionCtx.k !== k) {
+    if (c && c.pid !== myId) { applyAmbiente(R, c.st || AMB_DEFAULT); placePatient(R, c.ph === 'ses' ? 'chair' : 'wait'); }
+    else if (!c) { applyAmbiente(R, AMB_DEFAULT); placePatient(R, 'wait'); }
+  }
+}
+async function claimRoom(k) {
+  if (!online) return true;
+  try {
+    const res = await runTransaction(ref(db, netPath('rooms/' + k)), cur => {
+      if (cur && cur.pid !== myId && Date.now() - (cur.at || 0) < 40 * 60000) return;
+      return { pid: myId, n: myName, ph: 'amb', at: Date.now() };
+    });
+    if (!res.committed) return false;
+    onDisconnect(ref(db, netPath('rooms/' + k))).remove();
+    return true;
+  } catch (e) { console.warn(e); return true; }
+}
+function claimUpdate(obj) { if (online && sessionCtx) update(ref(db, netPath('rooms/' + sessionCtx.k)), obj).catch(() => {}); }
+function releaseRoom(k) { if (online) { const r = ref(db, netPath('rooms/' + k)); remove(r).catch(() => {}); onDisconnect(r).cancel().catch(() => {}); } }
+
+/* ===================== INICIO ===================== */
+{ const cw = $('colors'); COLORS.forEach(c => { const b = document.createElement('button'); b.style.background = '#' + c.toString(16).padStart(6, '0'); if (c === myColor) b.classList.add('on'); b.addEventListener('click', () => { myColor = c; cw.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); }); cw.appendChild(b); }); }
+try { const sv = JSON.parse(localStorage.getItem('cons3d_user') || '{}'); if (sv.n) $('inName').value = sv.n; if (sv.g) $('inGroup').value = sv.g; } catch (e) {}
+const urlSala = new URLSearchParams(location.search).get('sala'); if (urlSala) $('inSala').value = urlSala.toUpperCase();
+$('btnNewSala').addEventListener('click', () => { const code = Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join(''); $('inSala').value = code; $('salaInfo').innerHTML = `Sala creada: <b style="color:#d9a23b;font-size:16px">${code}</b> — comparte este código con tu equipo.`; });
+function enter(withSala) {
+  myName = $('inName').value.trim(); myGroup = $('inGroup').value.trim();
+  if (myName.length < 3) { toast('Escribe tu nombre y apellido.'); $('inName').focus(); return; }
+  if (!myGroup) { toast('Escribe tu grupo o paralelo.'); $('inGroup').focus(); return; }
+  sala = withSala ? $('inSala').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '') : '';
+  if (withSala && sala.length < 3) { toast('Escribe un código de sala o crea una nueva.'); return; }
+  try { localStorage.setItem('cons3d_user', JSON.stringify({ n: myName, g: myGroup })); } catch (e) {}
+  try { JSON.parse(localStorage.getItem('cons3d_done_' + (sala || 'solo')) || '[]').forEach(k => doneRooms.add(k)); } catch (e) {}
+  $('start').classList.add('hidden'); $('hud').classList.remove('hidden'); if (isTouch) $('joy').classList.remove('hidden');
+  buildMe(myName); player.x = 0; player.z = 3; player.rot = 0; camYaw = Math.PI; mode = 'walk';
+  $('hudInfo').innerHTML = `<b>${esc(myName)}</b> · ${esc(myGroup)}<br>${sala ? `Sala <b>${sala}</b>` : 'Modo práctica'} · <span id="netSt">${sala ? 'conectando…' : 'sin sala'}</span>`;
+  if (sala) joinSala().then(() => { const n = $('netSt'); if (n) n.textContent = online ? 'en línea' : 'sin conexión'; renderRoster(); });
+  for (let k = 0; k < 6; k++) refreshRoomVisual(k);
+  toast(isTouch ? 'Usa el joystick para caminar y arrastra la pantalla para mirar.' : 'Camina con W A S D y arrastra el ratón para mirar. Acércate a una puerta.', 4200);
+  retryPending();
+}
+$('btnPlay').addEventListener('click', () => enter(true));
+$('btnSolo').addEventListener('click', () => enter(false));
+$('btnExit').addEventListener('click', () => { if (confirm('¿Salir al menú principal?')) location.reload(); });
+$('btnGuide').addEventListener('click', () => toast(`<div style="text-align:left;line-height:1.5"><b>Ambiente:</b> privacidad, sillas en ángulo, luz cálida, sin interrupciones.<br><b>Encuadre:</b> tiempo · lugar y honorarios · roles y objetivos · confidencialidad y límites.<br><b>Rapport:</b> saludo, nombre, preguntas abiertas, escucha activa.<br><b>Empatía:</b> parafraseo, reflejo, validación, resumen. Sin juicios.</div>`, 7000));
+
+/* ===================== SESIÓN ===================== */
+let sessionCtx = null;
+const STEPS = [['modo', 'Modo'], ['ambiente', 'Ambiente'], ['recibir', 'Recibir'], ['encuadre', 'Encuadre'], ['entrevista', 'Entrevista'], ['cierre', 'Cierre'], ['anamnesis', 'Anamnesis'], ['resultado', 'Nota']];
+async function startSession(k) {
+  if (mode !== 'walk') return;
+  const cl = roomClaims[k]; if (cl && cl.pid !== myId) { toast('Ese consultorio está ocupado.'); return; }
+  mode = 'busy';
+  const ok = await claimRoom(k); if (!ok) { mode = 'walk'; toast('Otro estudiante acaba de entrar a ese consultorio.'); return; }
+  const R = rooms[k]; const P = PATIENTS[k];
+  if (!R.light) { R.light = new THREE.PointLight(0xffffff, 2, 12, 1.2); R.light.position.copy(R.W(3.8, 0)); R.light.position.y = 2.6; scene.add(R.light); }
+  sessionCtx = {
+    k, P, R, step: 'modo', inMode: null, amb: {}, rapport: P.base, disc: new Set(), log: [], turns: 0,
+    tech: { open: 0, closed: 0, refl: 0, para: 0, val: 0, judg: 0, advice: 0, jargon: 0, double: 0, name: 0, closedRun: 0 },
+    greet: { saludo: 0, pres: 0, nombre: 0, asiento: 0 }, greetText: '', enc: { text: '', parts: {}, score: 0 }, cierre: { text: '', parts: {} },
+    events: {}, audios: [], lastFactIdx: -1, lastEmo: P.emo[0], anam: {}, startedAt: Date.now(), patientBob: false, choiceTopics: []
+  };
+  applyAmbiente(R, AMB_DEFAULT); placePatient(R, 'wait');
+  mode = 'session'; $('prompt').classList.add('hidden'); $('joy').classList.add('hidden');
+  player.x = R.tPos.x; player.z = R.tPos.z;
+  const vpos = R.W(0.9, 3.6); vpos.y = 2.55; const look = R.W(5, -1.2); look.y = 0.7;
+  camOverride = { pos: vpos, look, cur: null };
+  me.position.copy(R.W(1.0, 2.2)); me.rotation.y = faceY(me.position, R.pChairPos); setPose(me, 'stand');
+  $('sess').classList.remove('hidden'); $('sTitle').textContent = `${R.k + 1} · ${P.name}, ${P.age} años`; $('sSub').textContent = P.intro;
+  netSend(true); renderStep(); updateMeter(); setTimeout(applyViewOffset, 30);
+}
+function setStep(s) { sessionCtx.step = s; renderStep(); }
+function renderStep() {
+  const c = sessionCtx; const idx = STEPS.findIndex(x => x[0] === c.step);
+  $('stepper').innerHTML = STEPS.map((s, i) => `<span class="${i < idx ? 'done' : i === idx ? 'on' : ''}">${s[1]}</span>`).join('');
+  $('sess').classList.toggle('wide', c.step === 'anamnesis' || c.step === 'resultado');
+  $('meterRow').style.display = (c.step === 'modo' || c.step === 'ambiente') ? 'none' : 'flex';
+  $('btnNotes').style.display = ['entrevista', 'cierre'].includes(c.step) ? '' : 'none';
+  ({ modo: stepModo, ambiente: stepAmbiente, recibir: stepRecibir, encuadre: stepEncuadre, entrevista: stepEntrevista, cierre: stepCierre, anamnesis: stepAnamnesis, resultado: stepResultado })[c.step]();
+  setTimeout(applyViewOffset, 20);
+}
+function updateMeter() {
+  if (!sessionCtx) return; const r = clamp(sessionCtx.rapport, 0, 100); sessionCtx.rapport = r;
+  $('meterBar').style.width = r + '%'; $('meterTxt').textContent = r < 30 ? 'Bajo · desconfía' : r < 60 ? 'Medio · se abre poco a poco' : 'Alto · confía';
+  if (sessionCtx.R.patient.inChair) setPose(sessionCtx.R.patient, 'sit', r < 30 ? -1 : r >= 60 ? 1 : 0);
+}
+$('btnLeave').addEventListener('click', () => { if (sessionCtx && sessionCtx.step === 'resultado') return endSession(); if (confirm('Si sales ahora se pierde esta atención. ¿Salir del consultorio?')) endSession(); });
+$('btnNotes').addEventListener('click', () => { const b = $('sBody'); const ex = document.getElementById('notesBox'); if (ex) { ex.remove(); return; } const d = document.createElement('div'); d.id = 'notesBox'; d.className = 'box'; d.innerHTML = `<h4>📒 Libreta (lo que te ha contado)</h4>${notesHTML()}`; b.prepend(d); b.scrollTop = 0; });
+function endSession() {
+  const c = sessionCtx; if (!c) return; stopSpeech();
+  releaseRoom(c.k);
+  if (c.R.light) { scene.remove(c.R.light); c.R.light = null; }
+  const ex = c.R.W(-1.0, 0); player.x = ex.x; player.z = ex.z; player.rot = faceY(c.R.W(0, 0), ex); camYaw = player.rot + Math.PI;
+  sessionCtx = null; camOverride = null; mode = 'walk'; $('sess').classList.add('hidden'); if (isTouch) $('joy').classList.remove('hidden');
+  setPose(me, 'stand'); roomClaims[c.k] = null; refreshRoomVisual(c.k); applyViewOffset(); netSend(true); nearRoom = -2;
+}
+function foot(html) { $('sFoot').innerHTML = html; }
+
+function stepModo() {
+  const c = sessionCtx; const hasSR = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  $('sBody').innerHTML = `<div class="box"><b>Antes de empezar:</b> ${esc(c.P.name)} espera en la banca del pasillo. Primero prepara el consultorio y luego invítalo a pasar.</div>
+   <div class="mode-grid">
+    <button class="mode" data-m="escribir"><span class="ic">⌨️</span><span><b>Escribir</b><br>Redactas con tus palabras lo que le dirías al paciente.</span></button>
+    <button class="mode" data-m="hablar"><span class="ic">🎙️</span><span><b>Hablar</b><br>Le hablas en voz alta con el micrófono. Tu voz se transcribe y el audio llega a tu docente.${hasSR ? '' : '<br><small style="color:#c0413a">Este navegador no transcribe voz: se grabará el audio y tendrás que escribir lo que dijiste. Mejor usa Chrome.</small>'}</span></button>
+    <button class="mode" data-m="elegir"><span class="ic">🃏</span><span><b>Elegir opciones</b><br>Escoges entre tres intervenciones posibles en cada turno.</span></button>
+   </div>`;
+  $('sBody').querySelectorAll('.mode').forEach(b => b.addEventListener('click', () => { c.inMode = b.dataset.m; setStep('ambiente'); }));
+  foot('<span class="small">La nota de esta atención es sobre 4,00 puntos.</span>');
+}
+
+function stepAmbiente() {
+  const c = sessionCtx;
+  const html = AMB.map(a => { const opts = shuffle(a.o.slice()); return `<div class="amb-q"><div class="q">${a.q}</div><div class="chips">${opts.map(o => `<button class="chip" data-a="${a.id}" data-o="${o[0]}">${o[1]}</button>`).join('')}</div><div class="fb" id="fb_${a.id}"></div></div>`; }).join('');
+  $('sBody').innerHTML = `<div class="box"><h4>🛋️ Prepara el ambiente</h4>Mira el consultorio: cada decisión cambia la escena. Elige una opción en cada punto.</div>${html}`;
+  $('sBody').querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
+    if (c.ambDone) return; c.amb[b.dataset.a] = b.dataset.o; applyAmbiente(c.R, { [b.dataset.a]: b.dataset.o });
+    $('sBody').querySelectorAll(`.chip[data-a="${b.dataset.a}"]`).forEach(x => x.classList.toggle('on', x === b)); checkAmb();
+  }));
+  foot(`<div class="row" style="justify-content:space-between"><span class="small" id="ambCount"></span><button class="btn teal" id="ambOk" disabled>Confirmar ambiente</button></div>`);
+  $('ambOk').addEventListener('click', confirmAmb); checkAmb();
+  function checkAmb() { const n = Object.keys(c.amb).length; $('ambCount').textContent = `${n}/8 decisiones`; $('ambOk').disabled = n < 8; }
+}
+function confirmAmb() {
+  const c = sessionCtx; if (c.ambDone) return; c.ambDone = true; let ok = 0;
+  AMB.forEach(a => { const o = a.o.find(x => x[0] === c.amb[a.id]); if (o[2]) ok++;
+    $('sBody').querySelectorAll(`.chip[data-a="${a.id}"]`).forEach(x => { if (x.dataset.o === c.amb[a.id]) x.classList.add(o[2] ? 'ok' : 'bad'); });
+    const fb = $('fb_' + a.id); fb.className = 'fb ' + (o[2] ? 'ok' : 'bad'); fb.textContent = (o[2] ? '✓ ' : '✗ ') + o[3]; });
+  c.ambOk = ok; c.scoreAmb = r2(0.5 * ok / 8);
+  claimUpdate({ ph: 'amb', st: c.amb });
+  foot(`<div class="row" style="justify-content:space-between"><span class="small"><b>${ok}/8</b> decisiones adecuadas. Lee la retroalimentación.</span><button class="btn teal" id="ambNext">Invitar a pasar a ${esc(c.P.first)}</button></div>`);
+  $('ambNext').addEventListener('click', () => {
+    fadeTo(`Toc, toc… ${c.P.first} entra`, () => {
+      placePatient(c.R, 'chair'); updateMeter();
+      const tp = c.R.tPos.clone(); me.position.copy(tp); me.rotation.y = faceY(tp, c.R.pChairPos); setPose(me, 'sit', 1);
+      const eye = tp.clone(); const dirV = c.R.pChairPos.clone().sub(tp).normalize(); eye.addScaledVector(dirV, -0.6); eye.y = 1.3;
+      const look = c.R.pChairPos.clone(); look.y = 1.0; camOverride = { pos: eye, look, cur: null }; c.patientBob = true;
+      claimUpdate({ ph: 'ses' });
+      if (c.amb.sillas === 'pegados') c.rapport -= 4;
+      if (c.amb.luz !== 'calida') c.rapport -= 3;
+      if (c.amb.deco === 'personal') c.rapport -= 2;
+      setStep('recibir');
+    });
+  });
+}
+function fadeTo(text, mid) { const f = $('fade'); f.textContent = text; f.style.opacity = 1; f.style.pointerEvents = 'auto'; setTimeout(() => { mid(); setTimeout(() => { f.style.opacity = 0; f.style.pointerEvents = 'none'; }, 400); }, 900); }
+
+let SR = null, rec = null, recChunks = [], recStream = null;
+function inputUI(placeholder, onSend, label) {
+  const c = sessionCtx; const speak = c.inMode === 'hablar';
+  foot(`<div class="inp"><textarea id="txt" placeholder="${esc(placeholder)}"></textarea><div class="row">${speak ? '<button class="mic" id="mic" title="Hablar">🎙️</button><span class="small" id="micSt" style="flex:1">Pulsa el micrófono y habla. Puedes corregir el texto antes de enviarlo.</span>' : '<span class="small" style="flex:1">Escribe como se lo dirías en voz alta. Enter para enviar.</span>'}<button class="btn navy" id="send">${label || 'Decir'}</button></div></div>`);
+  const txt = $('txt');
+  txt.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('send').click(); } });
+  $('send').addEventListener('click', async () => { const t = txt.value.trim(); if (t.length < 2) { toast('Escribe o di algo primero.'); return; } $('send').disabled = true; const audio = await stopRecording(); onSend(t, audio); });
+  if (speak) $('mic').addEventListener('click', () => toggleMic(txt));
+  if (!isTouch) txt.focus();
+}
+async function toggleMic(txt) {
+  const btn = $('mic'), st = $('micSt');
+  if (btn.classList.contains('rec')) { try { SR && SR.stop(); } catch (e) {} btn.classList.remove('rec'); st.textContent = 'Revisa el texto y pulsa «Decir».'; return; }
+  btn.classList.add('rec'); st.textContent = 'Escuchando…';
+  try { if (!recStream) recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const mt = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
+    if (!rec || rec.state === 'inactive') { recChunks = []; rec = new MediaRecorder(recStream, mt ? { mimeType: mt, audioBitsPerSecond: 24000 } : { audioBitsPerSecond: 24000 });
+      rec.ondataavailable = e => e.data.size && recChunks.push(e.data); rec.start(); const myRec = rec; setTimeout(() => { if (myRec.state === 'recording') myRec.stop(); }, 60000); }
+  } catch (e) { console.warn('mic', e); st.textContent = 'No se pudo usar el micrófono. Revisa los permisos o escribe.'; }
+  const SRC = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SRC) { st.textContent = 'Grabando… Escribe también lo que dijiste y pulsa «Decir».'; return; }
+  const base = txt.value ? txt.value.trim() + ' ' : '';
+  SR = new SRC(); SR.lang = 'es-EC'; SR.interimResults = true; SR.continuous = true;
+  SR.onresult = e => { let s = ''; for (let i = 0; i < e.results.length; i++) s += e.results[i][0].transcript; txt.value = base + s; };
+  SR.onerror = e => { st.textContent = e.error === 'not-allowed' ? 'Permiso de micrófono denegado.' : 'No te entendí bien: intenta de nuevo o escribe.'; };
+  SR.onend = () => { btn.classList.remove('rec'); st.textContent = 'Revisa el texto y pulsa «Decir».'; };
+  try { SR.start(); } catch (e) {}
+}
+function stopRecording() {
+  return new Promise(res => {
+    try { SR && SR.stop(); } catch (e) {}
+    const r = rec; rec = null;
+    if (!r) return res(null);
+    const finish = () => { const b = new Blob(recChunks, { type: (r.mimeType || 'audio/webm').split(';')[0] }); recChunks = []; blobToData(b).then(res); };
+    if (r.state === 'inactive') return finish();
+    r.onstop = finish; try { r.stop(); } catch (e) { res(null); }
+  });
+}
+function blobToData(b) { return new Promise(r => { if (!b || b.size < 800) return r(null); const fr = new FileReader(); fr.onload = () => r(fr.result); fr.onerror = () => r(null); fr.readAsDataURL(b); }); }
+function keepAudio(label, data) { const c = sessionCtx; if (!c || !data || c.audios.length >= 14) return; const total = c.audios.reduce((a, x) => a + x.d.length, 0); if (total + data.length > 4500000) return; c.audios.push({ l: label, d: data }); }
+function stopSpeech() { try { speechSynthesis.cancel(); } catch (e) {} try { SR && SR.stop(); } catch (e) {} if (recStream) { recStream.getTracks().forEach(t => t.stop()); recStream = null; } }
+function optionsUI(opts, onPick) {
+  foot(`<div class="opts">${opts.map((o, i) => `<button class="opt" data-i="${i}">${esc(o.t)}</button>`).join('')}</div>`);
+  $('sFoot').querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => { $('sFoot').querySelectorAll('.opt').forEach(x => x.disabled = true); onPick(opts[+b.dataset.i]); }));
+}
+
+let ttsOn = true; let voices = [];
+try { speechSynthesis.onvoiceschanged = () => voices = speechSynthesis.getVoices(); voices = speechSynthesis.getVoices(); } catch (e) {}
+function say(text) {
+  if (!ttsOn || !window.speechSynthesis) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text.replace(/[«»]/g, ''));
+    const es = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('es')); const P = sessionCtx?.P;
+    const pick = es.find(v => /419|mx|us|co|ec|latin/i.test(v.lang + v.name)) || es[0]; if (pick) u.voice = pick; u.lang = pick ? pick.lang : 'es-ES';
+    u.rate = P && P.age > 60 ? 0.88 : 1.0; u.pitch = P ? (P.sex === 'f' ? 1.15 : P.age < 18 ? 1.0 : 0.85) : 1; speechSynthesis.speak(u); } catch (e) {}
+}
+function addMsg(who, text, tags) {
+  const c = sessionCtx; if (!c) return; c.log.push({ w: who, t: text, g: tags ? tags.map(x => x[0]).join(', ') : '' });
+  const L = $('log'); if (!L) return; const d = document.createElement('div'); d.className = 'msg ' + (who === 'E' ? 'e' : who === 'P' ? 'p' : 'sys');
+  d.innerHTML = esc(text) + (tags && tags.length ? `<div class="tags">${tags.map(t => `<span class="tag ${t[1]}">${esc(t[0])}</span>`).join('')}</div>` : '');
+  L.appendChild(d); $('sBody').scrollTop = $('sBody').scrollHeight;
+  if (who === 'P') say(text);
+}
+function chatShell(intro) {
+  $('sBody').innerHTML = (intro ? `<div class="box">${intro}</div>` : '') + `<div id="log"></div><div class="row" style="justify-content:flex-end;margin-top:8px"><label class="small"><input type="checkbox" id="ttsChk" ${ttsOn ? 'checked' : ''}> Voz del paciente</label></div>`;
+  $('ttsChk').addEventListener('change', e => { ttsOn = e.target.checked; if (!ttsOn) try { speechSynthesis.cancel(); } catch (er) {} });
+}
+
+function stepRecibir() {
+  const c = sessionCtx;
+  chatShell(`<h4>👋 Recibe a ${esc(c.P.first)}</h4>${esc(c.P.obs)}<br><span class="small">Saluda, preséntate, usa su nombre e invítalo a ponerse cómodo.</span>`);
+  if (c.inMode === 'elegir') {
+    const art = c.P.sex === 'f' ? 'a' : 'o';
+    optionsUI(shuffle([
+      { t: `Hola, ${c.P.first}, bienvenid${art}. Soy ${myName.split(' ')[0]}, practicante de psicología. Adelante, ponte cómod${art}.`, g: { saludo: 1, pres: 1, nombre: 1, asiento: 1 } },
+      { t: 'Buenos días. Siéntese ahí, por favor, que ya empezamos.', g: { saludo: 1, pres: 0, nombre: 0, asiento: 1 } },
+      { t: 'Pase rápido, que estamos con el tiempo justo y tengo otro paciente.', g: { saludo: 0, pres: 0, nombre: 0, asiento: 0 }, bad: 1 }
+    ]), o => doGreet(o.t, o.g, o.bad));
+  } else inputUI(`Ej.: Hola, ${c.P.first}…`, (t, a) => { keepAudio('Saludo', a); doGreet(t); }, 'Decir');
+}
+function doGreet(t, forced, bad) {
+  const c = sessionCtx; const n = norm(t);
+  const g = forced || { saludo: has(n, ['hola', 'buenos', 'buenas', 'bienvenid', 'que gusto', 'un gusto', 'mucho gusto']) ? 1 : 0, pres: has(n, ['soy ', 'me llamo', 'mi nombre', 'practicante', 'psicolog']) ? 1 : 0, nombre: n.includes(norm(c.P.first)) ? 1 : 0, asiento: has(n, ['sient', 'asiento', 'comod', 'adelante', 'pase', 'pasa', 'ponte', 'pongase']) ? 1 : 0 };
+  const isBad = bad || has(n, ['rapido', 'apurate', 'apurese', 'tiempo justo', 'otro paciente']);
+  c.greet = g; c.greetText = t; const pts = g.saludo + g.pres + g.nombre + g.asiento;
+  c.rapport += pts * 2 - (isBad ? 8 : 0); if (g.nombre) c.tech.name++;
+  addMsg('E', t, [[g.saludo ? 'Saludo ✓' : 'Sin saludo', g.saludo ? 'g' : 'r'], [g.pres ? 'Presentación ✓' : 'No te presentaste', g.pres ? 'g' : 'r'], [g.nombre ? 'Usa su nombre ✓' : 'No usaste su nombre', g.nombre ? 'g' : 'r'], [g.asiento ? 'Invitación ✓' : 'Sin invitar a sentarse', g.asiento ? 'g' : 'r']]);
+  foot('');
+  setTimeout(() => { addMsg('P', pts >= 3 && !isBad ? c.P.greetOk : c.P.greetBad); updateMeter(); foot(`<div class="row" style="justify-content:flex-end"><button class="btn teal" id="toEnc">Siguiente: encuadre</button></div>`); $('toEnc').addEventListener('click', () => setStep('encuadre')); }, 600);
+}
+
+const ENC_KEYS = {
+  tiempo: ['minuto', 'hora', 'duracion', 'durara', 'duran', 'cada semana', 'una vez', 'semanal', 'frecuencia', 'sesiones', 'veces por', 'dias'],
+  lugar: ['consultorio', 'aqui mismo', 'en este lugar', 'este espacio', 'en esta sala', 'costo', 'gratuit', 'gratis', 'pago', 'pagar', 'honorario', 'valor', 'cobra'],
+  roles: ['mi rol', 'mi papel', 'tu rol', 'su rol', 'tu papel', 'su papel', 'mi trabajo', 'objetivo', 'evaluar', 'evaluacion', 'conocer', 'comprender', 'entender', 'ayudarte', 'ayudarle', 'juntos', 'acompan', 'escuchar'],
+  conf: ['confidencial', 'privad', 'secreto profesional', 'reserva', 'queda entre', 'no saldra', 'resguard'],
+  limites: ['excepto', 'excepcion', 'salvo', 'a menos que', 'riesgo', 'peligro', 'dano', 'lastim', 'tu vida', 'su vida', 'juez', 'ley', 'legal', 'abuso', 'romper'],
+  dudas: ['duda', 'pregunta', 'de acuerdo', 'te parece', 'le parece', 'quedo claro', 'alguna inquietud']
+};
+const ENC_W = { tiempo: 0.15, lugar: 0.15, roles: 0.15, conf: 0.15, limites: 0.15, dudas: 0.05 };
+const ENC_NAME = { tiempo: 'Tiempo y frecuencia', lugar: 'Lugar y honorarios', roles: 'Roles y objetivos', conf: 'Confidencialidad', limites: 'Límites de la confidencialidad', dudas: 'Verificar dudas / acuerdo' };
+function stepEncuadre() {
+  const c = sessionCtx;
+  chatShell(`<h4>📋 Encuadre</h4>Explícale a ${esc(c.P.first)} los acuerdos de trabajo: <b>tiempo y frecuencia</b>, <b>lugar y honorarios</b>, <b>roles y objetivos</b>, <b>confidencialidad y sus límites</b>. Cierra verificando si tiene dudas.`);
+  if (c.inMode === 'elegir') {
+    const cards = shuffle(ENC_CARDS.slice()); const sel = new Set();
+    $('sBody').insertAdjacentHTML('beforeend', `<div class="box"><b>Arma tu encuadre:</b> selecciona las frases que dirías.<div class="chips" style="margin-top:8px">${cards.map((x, i) => `<button class="chip" data-i="${i}">${esc(x.t)}</button>`).join('')}</div></div>`);
+    $('sBody').querySelectorAll('.chip[data-i]').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.i; sel.has(i) ? sel.delete(i) : sel.add(i); b.classList.toggle('on'); }));
+    foot(`<div class="row" style="justify-content:flex-end"><button class="btn navy" id="encGo">Decir el encuadre</button></div>`);
+    $('encGo').addEventListener('click', () => { if (sel.size < 2) { toast('Selecciona al menos dos frases.'); return; } const chosen = [...sel].map(i => cards[i]); $('sBody').querySelectorAll('.chip[data-i]').forEach(b => b.disabled = true); doEncuadre(chosen.map(x => x.t).join(' '), chosen); });
+  } else inputUI('Ej.: Antes de empezar, te cuento cómo vamos a trabajar…', (t, a) => { keepAudio('Encuadre', a); doEncuadre(t); }, 'Decir el encuadre');
+}
+function doEncuadre(t, chosen) {
+  const c = sessionCtx; const n = norm(t); const parts = {}; let sc = 0, traps = 0;
+  if (chosen) chosen.forEach(x => { if (x.k === 'trampa') traps++; else parts[x.k] = 1; });
+  else { for (const k in ENC_KEYS) if (has(n, ENC_KEYS[k])) parts[k] = 1;
+    if (has(n, ['pase lo que pase', 'nunca dire nada', 'nunca le dire a nadie', 'nadie sabra nada', 'sin excepcion'])) { traps++; delete parts.limites; }
+    if (has(n, ['contare a tu familia', 'le contare a tu mama', 'le dire a tu mama', 'le contare a su familia', 'le contare a tus padres'])) traps++;
+    if (has(n, ['lo que haga falta', 'sin horario'])) traps++;
+    if (parts.limites && !parts.conf) delete parts.limites; }
+  for (const k in parts) sc += ENC_W[k]; sc = Math.max(0, sc - traps * 0.15);
+  c.enc = { text: t, parts, score: r2(Math.min(0.8, sc)), traps };
+  const nParts = ['tiempo', 'lugar', 'roles', 'conf', 'limites'].filter(k => parts[k]).length;
+  c.rapport += nParts >= 4 ? 6 : nParts >= 2 ? 2 : -2; if (traps) c.rapport -= 2;
+  const tags = Object.keys(ENC_NAME).map(k => [ENC_NAME[k] + (parts[k] ? ' ✓' : ' ✗'), parts[k] ? 'g' : 'r']); if (traps) tags.push([`${traps} promesa(s) inadecuada(s)`, 'r']);
+  addMsg('E', t, tags); foot('');
+  const reply = nParts >= 4 ? (c.P.first === 'Mateo' ? 'Ya… o sea que no le va a contar todo a mi mamá. Ok.' : 'Está bien, me queda claro. Gracias por explicarme.') : nParts >= 2 ? 'Ok… creo que entendí.' : '¿Y cuánto dura esto? ¿Lo que le diga se lo va a contar a alguien?';
+  setTimeout(() => { addMsg('P', reply); updateMeter(); foot(`<div class="row" style="justify-content:space-between"><span class="small">Encuadre: <b>${c.enc.score.toFixed(2)}</b> / 0,80</span><button class="btn teal" id="toInt">Empezar la entrevista</button></div>`); $('toInt').addEventListener('click', () => setStep('entrevista')); }, 700);
+}
+
+const EMO_WORDS = ['sient', 'emocion', 'triste', 'asustad', 'miedo', 'angusti', 'frustr', 'agotad', 'cansad', ' solo', ' sola', 'dolor', 'duro', 'dificil', 'pesad', 'preocup', 'molest', 'enoj', 'rabia', 'verguenza', 'culpa', 'abrum', 'ansios', 'nervios', 'impotencia', 'sobrepasad', 'incomprendid', 'presionad', 'complicado'];
+const REFL_KEYS = ['te sientes', 'se siente', 'te sentiste', 'se sintio', 'parece que', 'suena a', 'suena como', 'noto que', 'me imagino', 'debe ser', 'debe haber sido', 'lo que sientes', 'lo que siente', 'te veo', 'lo veo', 'la veo', 'percibo'];
+const PARA_KEYS = ['o sea', 'si te entiendo', 'si le entiendo', 'si entiendo bien', 'lo que me dices', 'lo que me dice', 'lo que me cuentas', 'lo que me cuenta', 'me dices que', 'me dice que', 'me cuentas que', 'me cuenta que', 'entiendo que', 'es decir', 'en otras palabras', 'entonces, ', 'dices que', 'mencionas que', 'menciona que', 'comentas que', 'comenta que'];
+const RES_KEYS = ['resum', 'hasta ahora', 'en sintesis', 'recapitul', 'hemos hablado', 'hoy me contaste', 'hoy me conto', 'me has contado', 'me ha contado'];
+const VAL_KEYS = ['es comprensible', 'es normal', 'tiene sentido', 'es entendible', 'cualquiera se', 'cualquier persona', 'valiente', 'gracias por contar', 'gracias por compartir', 'gracias por confiar', 'me alegra que', 'entiendo', 'es valido', 'no es facil', 'no debe ser facil', 'que bueno que', 'hiciste bien', 'hizo bien', 'estoy aqui para', 'tomate tu tiempo', 'tomese su tiempo', 'a tu ritmo', 'a su ritmo'];
+const JUDG_KEYS = ['exager', 'no es para tanto', 'no deberias sentir', 'no debes sentir', 'es tu culpa', 'es su culpa', 'culpa tuya', 'culpa suya', 'calmate', 'tranquilizate', 'no llores', 'que mal', 'mal hecho', 'irresponsable', 'flojo', 'floja', 'dramatic', 'locura', 'eres un ', 'eres una ', 'borracho', 'vicioso', 'excusa', 'superalo', 'echale ganas', 'ponle ganas', 'ponerle ganas', 'hay gente peor', 'gente que esta peor', 'lado positivo', 'algo habras hecho', 'no es nada grave', 'seguro no es nada', 'verguenza venir', 'parte del problema', 'descuidaste', 'esperaste tanto', 'no andes en drogas', 'no estaras pensando', 'seguro es hereditario', 'no sera tan seguido', 'directo aca', 'llena primero', 'primero llena'];
+const ADV_KEYS = ['deberias', 'deberia usted', 'tienes que', 'tiene que', 'te recomiendo', 'le recomiendo', 'lo que debes hacer', 'lo que tienes que hacer', 'yo te voy a decir', 'hay que'];
+const JARGON = ['trastorno', 'patologia', 'diagnostico', 'sintomatologia', 'comorbil', 'psicopatolog', 'cuadro clinico', 'ansiolitico', 'etiolog', 'psicosis'];
+const OPEN_START = ['que ', 'como ', 'cuentame', 'cuenteme', 'hablame', 'hableme', 'describe', 'de que manera', 'por que', 'para que', 'cual', 'en que', 'a que', 'quien', 'platicame'];
+function analyze(t) {
+  const n = norm(t); const q = (t.match(/\?/g) || []).length;
+  const sentences = n.split(/[?.!]/).map(s => s.trim()).filter(Boolean);
+  const qSent = t.includes('?') ? norm(t.split('?').slice(-2, -1)[0].split(/[.!¿]/).pop()) : (sentences.slice(-1)[0] || n);
+  const isQ = q > 0 || /^(que|como|cuando|donde|cual|quien|tienes|tiene|has |ha |eres|estas|vives|duermes)\b/.test(n);
+  const r = { n, isQ };
+  r.open = (isQ && OPEN_START.some(s => qSent.trim().startsWith(s))) || has(n, ['cuentame', 'cuenteme', 'hablame', 'hableme', 'describeme', 'platicame', 'me gustaria saber', 'me gustaria que me cuent']);
+  r.closed = isQ && !r.open;
+  r.refl = has(n, REFL_KEYS) || (!isQ && has(' ' + n, EMO_WORDS) && has(' ' + n, [' te ', ' le ', ' tu ', ' su ', 'usted']));
+  r.para = has(n, PARA_KEYS); r.resumen = has(n, RES_KEYS); r.val = has(n, VAL_KEYS);
+  r.judg = has(n, JUDG_KEYS); r.advice = !r.judg && has(n, ADV_KEYS); r.jargon = has(n, JARGON);
+  r.topics = topicsOf(n); r.double = q >= 2 && r.topics.length >= 2;
+  return r;
+}
+function topicsOf(n) { const found = []; for (const tp of TOPIC_ORDER) if (has(' ' + n + ' ', TOPIC_KEYS[tp])) found.push(tp); return found; }
+function stepEntrevista() {
+  const c = sessionCtx;
+  chatShell(`<h4>🗣️ Entrevista</h4>Explora el motivo de consulta y su historia. Empieza con preguntas abiertas y luego precisa (embudo). Usa parafraseo, reflejo de sentimientos y validación: si sube el rapport, ${esc(c.P.first)} se abre más.<br><span class="small">Abre la <b>Libreta</b> arriba para ver lo recogido. Mínimo 8 intervenciones para pasar al cierre.</span>`);
+  nextTurnUI();
+}
+function nextTurnUI() {
+  const c = sessionCtx;
+  const fin = `<button class="btn ghost" id="toClose" ${c.turns < 8 ? 'disabled' : ''}>Pasar al cierre (${Math.min(c.turns, 8)}/8)</button>`;
+  if (c.turns >= 30) { foot(`<div class="row" style="justify-content:space-between"><span class="small">Llegaste al máximo de intervenciones.</span>${fin}</div>`); }
+  else if (c.inMode === 'elegir') {
+    optionsUI(makeChoices(), o => doTurn(o.t, null, o));
+    $('sFoot').insertAdjacentHTML('beforeend', `<div class="row" style="justify-content:space-between;margin-top:8px"><span class="small">Datos recogidos: <b>${c.disc.size}</b></span>${fin}</div>`);
+  } else {
+    inputUI('Escribe tu siguiente intervención…', (t, a) => { keepAudio('Entrevista ' + (c.turns + 1), a); doTurn(t, a); });
+    $('sFoot').insertAdjacentHTML('beforeend', `<div class="row" style="justify-content:space-between;margin-top:8px"><span class="small">Datos recogidos: <b>${c.disc.size}</b> · turnos: ${c.turns}</span>${fin}</div>`);
+  }
+  $('toClose').addEventListener('click', () => setStep('cierre'));
+}
+function makeChoices() {
+  const c = sessionCtx; const P = c.P;
+  const undisc = P.facts.map((f, i) => ({ f, i })).filter(x => !c.disc.has(x.i));
+  const recent = c.choiceTopics.slice(-3);
+  let pool = [...new Set(undisc.map(x => x.f.topic))].filter(t => TPL[t] && !recent.includes(t));
+  if (!c.disc.size) pool = ['motivo']; if (!pool.length) pool = Object.keys(TPL).filter(t => !recent.includes(t));
+  const tp = pool[Math.floor(Math.random() * Math.min(pool.length, 4))]; c.choiceTopics.push(tp);
+  const T = TPL[tp]; const opts = [];
+  const last = c.lastFactIdx >= 0 ? P.facts[c.lastFactIdx] : null;
+  const roll = Math.random();
+  if (last && roll < 0.33) opts.push({ t: `Parece que todo esto te hace sentir muy ${c.lastEmo}.`, kind: 'refl' });
+  else if (last && roll < 0.55) opts.push({ t: `Si te entiendo bien, ${last.s}. ¿Es así?`, kind: 'para' });
+  else opts.push({ t: T[0], kind: 'open', topic: tp });
+  if (last && Math.random() < 0.25) opts.push({ t: `No deberías sentirte ${c.lastEmo}; hay gente que está peor.`, kind: 'judg' }); else opts.push({ t: T[2], kind: 'judg' });
+  opts.push(opts[0].kind === 'open' ? { t: T[1], kind: 'closed', topic: tp } : (Math.random() < 0.5 ? { t: T[1], kind: 'closed', topic: tp } : { t: T[0], kind: 'open', topic: tp }));
+  return shuffle(opts);
+}
+function doTurn(t, audio, forced) {
+  const c = sessionCtx; const P = c.P; c.turns++;
+  let a = analyze(t);
+  if (forced) a = { ...a, open: forced.kind === 'open', closed: forced.kind === 'closed', refl: forced.kind === 'refl', para: forced.kind === 'para', judg: forced.kind === 'judg', advice: false, val: false, jargon: false, double: false, resumen: false, topics: forced.topic ? [forced.topic] : [] };
+  const tags = []; let d = 0; const T = c.tech;
+  if (a.open) { T.open++; d += 3; tags.push(['Pregunta abierta', 'g']); T.closedRun = 0; }
+  if (a.closed) { T.closed++; d += 1; T.closedRun++; tags.push(['Pregunta cerrada', '']); if (T.closedRun >= 3) { d -= 3; tags.push(['Muchas cerradas seguidas', 'r']); } }
+  if (a.refl) { T.refl++; d += 7; tags.push(['Reflejo de sentimientos', 'g']); }
+  if (a.para) { T.para++; d += 5; tags.push(['Parafraseo', 'g']); }
+  if (a.val && !a.judg) { T.val++; d += 5; tags.push(['Validación', 'g']); }
+  if (a.resumen) { d += 3; tags.push(['Resumen', 'g']); }
+  if (a.judg) { T.judg++; d -= 12; tags.push(['Juicio / minimización', 'r']); }
+  if (a.advice && c.turns < 14) { T.advice++; d -= 6; tags.push(['Consejo prematuro', 'r']); }
+  if (a.jargon) { T.jargon++; d -= 4; tags.push(['Tecnicismo', 'r']); }
+  if (a.double) { T.double++; d -= 3; tags.push(['Pregunta múltiple', 'r']); }
+  if (a.n.includes(norm(P.first)) && T.name < 4) { T.name++; d += 1; }
+  if (c.amb.sillas === 'escritorio' && d > 0) d = Math.round(d * 0.75);
+  c.rapport += d;
+  addMsg('E', t, tags); foot('<span class="small">…</span>');
+  const ev = ambientEvent(c);
+  setTimeout(() => {
+    if (!sessionCtx) return;
+    if (ev) { addMsg('sys', ev.msg); c.rapport += ev.d; }
+    addMsg('P', patientReply(c, a)); updateMeter(); nextTurnUI();
+  }, 650);
+}
+function ambientEvent(c) {
+  const A = c.amb, E = c.events, n = c.turns;
+  if (n === 3 && A.celular === 'sonido' && !E.tel) { E.tel = 1; ringTone(); return { msg: '📱 ¡Suena tu celular en plena sesión! El paciente se queda callado y mira el teléfono.', d: -8 }; }
+  if (n === 3 && A.celular === 'mano' && !E.tel) { E.tel = 1; return { msg: '📳 Tu celular vibra en tu mano y miras la pantalla. El paciente lo nota.', d: -6 }; }
+  if (n === 5 && A.puerta !== 'cerrada' && !E.door) { E.door = 1; return { msg: '🚪 Alguien se asoma por la puerta: «Perdón, ¿está libre?». El paciente baja la voz.', d: -7 }; }
+  if (n === 7 && A.ventana === 'abierta' && !E.win) { E.win = 1; return { msg: '🚚 Pasa un camión y entra el ruido de la calle. Tienen que repetir lo que dijeron.', d: -4 }; }
+  if (n === 7 && A.ventana === 'calor' && !E.win) { E.win = 1; return { msg: '🥵 Hace calor; el paciente se abanica con la mano y se ve incómodo.', d: -3 }; }
+  if (n === 9 && A.reloj === 'frente' && !E.clk) { E.clk = 1; return { msg: '⏰ El paciente mira el reloj de la pared: «¿Ya se nos acaba el tiempo?».', d: -3 }; }
+  if (n === 9 && A.reloj === 'ninguno' && !E.clk) { E.clk = 1; return { msg: '📱 Miras el celular para ver la hora. El paciente se interrumpe.', d: -4 }; }
+  if (n === 11 && A.sillas === 'pegados' && !E.close) { E.close = 1; return { msg: '🪑 El paciente echa su silla un poco hacia atrás: está demasiado cerca.', d: -3 }; }
+  if (n === 6 && A.panuelos !== 'paciente' && c.rapport >= 45 && !E.tis) { E.tis = 1; return { msg: '😢 Al paciente se le humedecen los ojos y busca con la mirada un pañuelo que no tiene cerca.', d: -3 }; }
+  return null;
+}
+function ringTone() { try { const ac = new (window.AudioContext || window.webkitAudioContext)(); [0, 0.35, 0.7].forEach(s => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; o.type = 'square'; g.gain.value = 0.05; o.connect(g); g.connect(ac.destination); o.start(ac.currentTime + s); o.stop(ac.currentTime + s + 0.22); }); } catch (e) {} }
+function patientReply(c, a) {
+  const P = c.P; const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  if (a.judg) return ({ Mateo: '¿Ve? Para esto no quería venir.', Javier: 'Mire, si me va a sermonear, mejor me voy.', Luis: 'Usted no sabe lo que es esto, joven.' })[P.first] || 'Mmm… no sé si me está entendiendo.';
+  for (const tp of (a.topics || [])) {
+    let cand = P.facts.map((f, i) => ({ f, i })).filter(x => x.f.topic === tp);
+    if ((!cand.length || cand.every(x => c.disc.has(x.i))) && TOPIC_FALLBACK[tp]) { const fb = P.facts.map((f, i) => ({ f, i })).filter(x => TOPIC_FALLBACK[tp].includes(x.f.topic) && !c.disc.has(x.i)); if (fb.length) cand = fb; }
+    if (!cand.length) return GENERIC_ANSWER[tp] || GENERIC_ANSWER._;
+    const und = cand.filter(x => !c.disc.has(x.i));
+    if (!und.length) return pick(['Como le dije, ', 'Ya le conté: ', 'Eso ya se lo dije… ']) + lowerFirst(cand[0].f.text);
+    const x = und[0];
+    const bonus = (a.open ? 5 : 0) + (a.refl || a.val ? 5 : 0);
+    if (c.rapport + bonus >= x.f.req) return reveal(c, x.i, a.closed && x.f.req > 0);
+    toast(`💡 ${P.first} todavía no confía lo suficiente para hablar de eso. Prueba con reflejos, validación y preguntas abiertas.`, 3800);
+    return pick(P.guard);
+  }
+  if (a.refl || a.para || a.val || a.resumen) {
+    const und = P.facts.map((f, i) => ({ f, i })).filter(x => !c.disc.has(x.i) && x.f.req <= c.rapport + 8).sort((p, q) => p.f.req - q.f.req);
+    const lead = a.refl ? pick(['Sí… exactamente. ', 'Sí, así me siento. ', 'Mmm… sí. ']) : a.para ? pick(['Sí, eso es. ', 'Exacto. ', 'Ajá, sí. ']) : pick(['Gracias… ', 'Sí… ']);
+    if (und.length && Math.random() < 0.85) { const x = und.find(y => y.f.topic !== 'ident') || und[0]; return lead + reveal(c, x.i, false); }
+    return lead + 'Es que nunca había hablado de esto con nadie.';
+  }
+  if (a.open) {
+    const und = P.facts.map((f, i) => ({ f, i })).filter(x => !c.disc.has(x.i) && x.f.req <= c.rapport).sort((p, q) => p.f.req - q.f.req);
+    if (und.length) return reveal(c, und[0].i, false);
+  }
+  return pick(P.none);
+}
+function lowerFirst(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
+function reveal(c, i, partial) {
+  const f = c.P.facts[i]; c.disc.add(i); c.lastFactIdx = i; c.lastEmo = c.P.emo[Math.floor(Math.random() * c.P.emo.length)];
+  if (partial) { const parts = f.text.split(/(?<=[.!?…])\s/); if (parts.length > 1) { c.disc.delete(i); c.partial = c.partial || {}; if (c.partial[i]) { c.disc.add(i); return f.text; } c.partial[i] = 1; return parts[0] + ' …'; } }
+  return f.text;
+}
+function notesHTML() {
+  const c = sessionCtx; const items = [...c.disc].sort((a, b) => a - b).map(i => `<li>«${esc(c.P.facts[i].text)}»</li>`);
+  return `<div class="notes"><b>Observación:</b> ${esc(c.P.obs)}<ul style="padding-left:18px;margin:8px 0 0">${items.join('') || '<li class="small">Aún no ha contado nada relevante.</li>'}</ul></div>`;
+}
+
+function stepCierre() {
+  const c = sessionCtx;
+  chatShell(`<h4>🤝 Cierre</h4>Haz un <b>resumen</b> de lo que te contó, verifica si lo entendiste, pregunta si tiene <b>dudas</b>, acuerda los <b>próximos pasos</b> y <b>despídete agradeciendo</b> su confianza.`);
+  if (c.inMode === 'elegir') {
+    const sum = [...c.disc].slice(0, 2).map(i => c.P.facts[i].s).join(' y ') || 'estás pasando por un momento difícil';
+    optionsUI(shuffle([
+      { t: `Para resumir, hoy me contaste que ${sum}. ¿Lo entendí bien? Te propongo vernos el próximo jueves a la misma hora para seguir. ¿Tienes alguna pregunta? Gracias por tu confianza, ${c.P.first}.`, p: { res: 1, pasos: 1, dudas: 1, gracias: 1 } },
+      { t: 'Bueno, eso es todo por hoy. Nos vemos la próxima semana.', p: { res: 0, pasos: 1, dudas: 0, gracias: 0 } },
+      { t: `Te recomiendo hacer ejercicio y pensar en positivo; con eso se te pasa y no creo que necesites volver, ${c.P.first}.`, p: { res: 0, pasos: 0, dudas: 0, gracias: 0 }, bad: 1 }
+    ]), o => doCierre(o.t, o.p, o.bad));
+  } else inputUI('Ej.: Para resumir, hoy me contaste que…', (t, a) => { keepAudio('Cierre', a); doCierre(t); }, 'Decir el cierre');
+}
+function doCierre(t, forced, bad) {
+  const c = sessionCtx; const n = norm(t);
+  const p = forced || { res: has(n, RES_KEYS.concat(['para resumir', 'en resumen', 'me contaste', 'me conto', 'lo entendi bien', 'hemos visto'])) ? 1 : 0, pasos: has(n, ['proxima', 'siguiente sesion', 'nos vemos', 'la semana', 'cita', 'volvemos', 'continuar', 'seguir trabajando', 'el jueves', 'el lunes', 'el martes', 'el miercoles', 'el viernes', 'agend']) ? 1 : 0, dudas: has(n, ['duda', 'pregunta', 'inquietud', 'algo mas que', 'quieres agregar', 'quiere agregar']) ? 1 : 0, gracias: has(n, ['gracias', 'cuidate', 'cuidese', 'hasta pronto', 'hasta luego', 'que te vaya', 'que le vaya', 'fue un gusto']) ? 1 : 0 };
+  const isBad = bad || has(n, JUDG_KEYS) || has(n, ['no necesitas volver', 'no necesita volver', 'no creo que necesites']);
+  c.cierre = { text: t, parts: p, bad: !!isBad };
+  c.rapport += (p.res + p.pasos + p.dudas + p.gracias) * 2 - (isBad ? 8 : 0);
+  addMsg('E', t, [['Resumen' + (p.res ? ' ✓' : ' ✗'), p.res ? 'g' : 'r'], ['Próximos pasos' + (p.pasos ? ' ✓' : ' ✗'), p.pasos ? 'g' : 'r'], ['Dudas' + (p.dudas ? ' ✓' : ' ✗'), p.dudas ? 'g' : 'r'], ['Agradecimiento' + (p.gracias ? ' ✓' : ' ✗'), p.gracias ? 'g' : 'r']]);
+  foot('');
+  setTimeout(() => { const good = (p.res + p.pasos + p.dudas + p.gracias) >= 3 && !isBad;
+    addMsg('P', good ? (c.rapport >= 55 ? c.P.closeOk : 'Ok, gracias. Nos vemos.') : 'Ya… bueno. Chao.'); updateMeter();
+    foot(`<div class="row" style="justify-content:flex-end"><button class="btn teal" id="toAn">Armar la anamnesis</button></div>`); $('toAn').addEventListener('click', () => { c.patientBob = false; setStep('anamnesis'); }); }, 700);
+}
+
+function stepAnamnesis() {
+  const c = sessionCtx;
+  $('sBody').innerHTML = `<div class="anam"><div><div class="box"><h4>📒 Tu libreta</h4>${notesHTML()}</div><div class="box small">Redacta en <b>tercera persona</b>, con lenguaje técnico pero claro. Ubica cada dato en el apartado que corresponde. No inventes: usa solo lo que el paciente te contó.</div></div>
+   <div><div class="box" style="margin-bottom:6px"><h4>Anamnesis · ${esc(c.P.name)}</h4><span class="small">Entrevistador/a: ${esc(myName)} · ${new Date().toLocaleDateString('es-EC')}</span></div>
+   ${FIELDS.map(f => `<label>${f[1]} <small>— ${f[2]}</small></label><textarea id="an_${f[0]}">${esc(c.anam[f[0]] || '')}</textarea>`).join('')}</div></div>`;
+  FIELDS.forEach(f => $('an_' + f[0]).addEventListener('input', e => c.anam[f[0]] = e.target.value));
+  foot(`<div class="row" style="justify-content:space-between"><span class="small">Datos recogidos en la entrevista: <b>${c.disc.size}</b> de ${c.P.facts.length}</span><button class="btn pri" id="anOk">Entregar anamnesis</button></div>`);
+  $('anOk').addEventListener('click', () => {
+    const filled = FIELDS.filter(f => (c.anam[f[0]] || '').trim().length >= 10).length;
+    if (filled < 4) { toast('Completa al menos 4 apartados de la anamnesis.'); return; }
+    if (!confirm('¿Entregar la anamnesis? Ya no podrás editarla.')) return;
+    computeGrade(); setStep('resultado'); submit();
+  });
+}
+
+function computeGrade() {
+  const c = sessionCtx; const T = c.tech; const g = c.greet; const P = c.P;
+  const amb = c.scoreAmb || 0; const enc = c.enc.score || 0;
+  const sal = 0.04 * g.saludo + 0.04 * g.pres + 0.03 * g.nombre + 0.04 * g.asiento;
+  const ratio = (T.open + T.closed) ? T.open / (T.open + T.closed) : 0;
+  const openSc = 0.20 * Math.min(1, ratio / 0.6);
+  const empSc = 0.30 * Math.min(1, (T.refl + T.para + T.val) / 5);
+  const judgSc = 0.15 * Math.max(0, 1 - T.judg * 0.5 - T.advice * 0.25 - T.jargon * 0.25);
+  const rapSc = 0.20 * Math.min(1, c.rapport / 70);
+  const cp = c.cierre.parts || {}; const cieSc = c.cierre.bad ? 0 : 0.07 * (cp.res || 0) + 0.05 * (cp.pasos || 0) + 0.03 * (cp.dudas || 0) + 0.05 * (cp.gracias || 0);
+  const rap = sal + openSc + empSc + judgSc + rapSc + cieSc;
+  const datos = 0.5 * c.disc.size / P.facts.length;
+  let credit = 0; const detail = [];
+  const txt = {}; FIELDS.forEach(f => txt[f[0]] = norm(c.anam[f[0]] || '')); const all = Object.values(txt).join(' ');
+  P.facts.forEach((f, i) => { if (!c.disc.has(i)) return; const v = has(txt[f.field] || '', f.keys) ? 1 : has(all, f.keys) ? 0.5 : 0; credit += v; detail.push({ i, v }); });
+  const filled = FIELDS.filter(f => (c.anam[f[0]] || '').trim().length >= 15).length;
+  const anam = 0.85 * Math.min(1, credit / Math.max(c.disc.size, 6)) + 0.15 * (filled / FIELDS.length);
+  c.grade = { ambiente: r2(amb), encuadre: r2(enc), rapport: r2(rap), datos: r2(datos), anamnesis: r2(anam) };
+  c.grade.total = r2(c.grade.ambiente + c.grade.encuadre + c.grade.rapport + c.grade.datos + c.grade.anamnesis);
+  c.gradeDetail = { sal: r2(sal), openSc: r2(openSc), empSc: r2(empSc), judgSc: r2(judgSc), rapSc: r2(rapSc), cieSc: r2(cieSc), anDetail: detail, filled };
+}
+function stepResultado() {
+  const c = sessionCtx; const G = c.grade; const D = c.gradeDetail; const T = c.tech; const P = c.P;
+  const missedTopics = [...new Set(P.facts.filter((f, i) => !c.disc.has(i)).map(f => TOPIC_NAME[f.topic]))];
+  const badAnam = D.anDetail.filter(x => x.v < 1).map(x => `${TOPIC_NAME[P.facts[x.i].topic]}${x.v === 0.5 ? ' (en otro apartado)' : ' (no lo registraste)'}`);
+  const fb = [];
+  const badAmb = AMB.filter(a => !(a.o.find(o => o[0] === c.amb[a.id]) || [])[2]); if (badAmb.length) fb.push('Revisa el ambiente: ' + badAmb.map(a => a.q.toLowerCase()).join(', ') + '.');
+  const miss = Object.keys(ENC_NAME).filter(k => !c.enc.parts[k]); if (miss.length) fb.push('En el encuadre faltó: ' + miss.map(k => ENC_NAME[k].toLowerCase()).join(', ') + '.');
+  if (c.enc.traps) fb.push('Prometiste algo que no corresponde en el encuadre (secreto absoluto, horario sin límite o contarle a la familia).');
+  if (T.refl + T.para < 3) fb.push('Usa más parafraseo y reflejo de sentimientos: son los que más abren al paciente.');
+  if (T.judg) fb.push(`Hubo ${T.judg} intervención(es) con juicio o minimización: rompen el rapport.`);
+  if (T.advice) fb.push('Evita dar consejos en la primera entrevista: primero comprende.');
+  if ((T.open + T.closed) && T.open / (T.open + T.closed) < 0.5) fb.push('Predominaron las preguntas cerradas: empieza abierto y cierra para precisar (embudo).');
+  if (P.first === 'Luis' && !c.disc.has(P.facts.findIndex(f => f.topic === 'riesgo'))) fb.push('Con un paciente en duelo, aislado y que bebe para dormir, es indispensable explorar el riesgo (ideas de muerte).');
+  $('sBody').innerHTML = `<div class="anam"><div><div class="box" style="text-align:center"><div class="small">Tu nota en el consultorio ${c.k + 1}</div><div class="grade">${G.total.toFixed(2)} <span style="font-size:22px">/ 4,00</span></div><div class="small" id="sendSt">Enviando a tu docente…</div></div>
+   <div class="box"><table class="gtable"><tr><td>Ambiente</td><td>${G.ambiente.toFixed(2)} / 0,50</td></tr><tr><td>Encuadre</td><td>${G.encuadre.toFixed(2)} / 0,80</td></tr><tr><td>Rapport y empatía</td><td>${G.rapport.toFixed(2)} / 1,20</td></tr><tr><td>Datos recogidos (${c.disc.size}/${P.facts.length})</td><td>${G.datos.toFixed(2)} / 0,50</td></tr><tr><td>Anamnesis</td><td>${G.anamnesis.toFixed(2)} / 1,00</td></tr></table>
+   <div class="small" style="margin-top:8px">Rapport: saludo ${D.sal.toFixed(2)} · abiertas ${D.openSc.toFixed(2)} · empatía ${D.empSc.toFixed(2)} · sin juicios ${D.judgSc.toFixed(2)} · rapport final ${D.rapSc.toFixed(2)} · cierre ${D.cieSc.toFixed(2)}</div></div></div>
+   <div><div class="box"><h4>Retroalimentación</h4><ul style="padding-left:18px;margin:0">${fb.map(x => `<li>${esc(x)}</li>`).join('') || '<li>¡Muy buena entrevista!</li>'}</ul></div>
+   <div class="box"><h4>Técnicas que usaste</h4>Abiertas: ${T.open} · Cerradas: ${T.closed} · Reflejos: ${T.refl} · Parafraseos: ${T.para} · Validaciones: ${T.val} · Juicios: ${T.judg} · Consejos: ${T.advice}</div>
+   <div class="box"><h4>Áreas que no exploraste</h4>${missedTopics.length ? missedTopics.map(esc).join(' · ') : 'Exploraste todas las áreas.'}</div>
+   ${badAnam.length ? `<div class="box"><h4>Datos que faltan o están mal ubicados en la anamnesis</h4>${badAnam.map(esc).join(' · ')}</div>` : ''}</div></div>`;
+  foot(`<div class="row" style="justify-content:space-between"><span class="small">Puedes atender a otro paciente libre si tu docente lo pide.</span><button class="btn teal" id="backHall">Volver al pasillo</button></div>`);
+  $('backHall').addEventListener('click', () => endSession());
+  doneRooms.add(c.k); try { localStorage.setItem('cons3d_done_' + (sala || 'solo'), JSON.stringify([...doneRooms])); } catch (e) {}
+}
+
+function buildPayload() {
+  const c = sessionCtx; const P = c.P;
+  return { nombre: myName, grupo: myGroup, sala: sala || 'PRACTICA', consultorio: c.k + 1, paciente: P.name, modo: c.inMode, fecha: new Date().toISOString(), ts: Date.now(), minutos: Math.round((Date.now() - c.startedAt) / 60000),
+    nota: c.grade, detalle: { sal: c.gradeDetail.sal, openSc: c.gradeDetail.openSc, empSc: c.gradeDetail.empSc, judgSc: c.gradeDetail.judgSc, rapSc: c.gradeDetail.rapSc, cieSc: c.gradeDetail.cieSc }, tecnicas: c.tech, rapportFinal: Math.round(c.rapport), datos: `${c.disc.size}/${P.facts.length}`,
+    ambiente: c.amb, saludo: c.greetText, encuadre: c.enc.text, encuadreOk: c.enc.parts, cierre: c.cierre.text, transcripcion: c.log.map(m => ({ w: m.w, t: m.t, g: m.g || '' })),
+    anamnesis: c.anam, audios: c.audios };
+}
+async function submit() {
+  const data = buildPayload(); const st = () => $('sendSt');
+  if (!db) { savePending(data); if (st()) st().innerHTML = '<span style="color:#c0413a">Sin conexión: se guardó en este equipo y se enviará luego.</span>'; return; }
+  try {
+    await Promise.race([set(push(ref(db, `apps/${APP_ID}/entregas`)), data), new Promise((_, rj) => setTimeout(() => rj(new Error('tiempo de espera')), 25000))]);
+    if (st()) st().innerHTML = '<span style="color:#2e8b57;font-weight:600">✓ Enviado a tu docente</span>';
+  } catch (e) {
+    console.warn(e); savePending(data);
+    if (st()) st().innerHTML = `<span style="color:#c0413a">No se pudo enviar (${esc(e.message || e)}). Se guardó y se reintentará al volver a abrir el juego.</span>`;
+  }
+}
+function savePending(d) { try { const a = JSON.parse(localStorage.getItem('cons3d_pending') || '[]'); a.push(d); localStorage.setItem('cons3d_pending', JSON.stringify(a)); } catch (e) { try { const a = JSON.parse(localStorage.getItem('cons3d_pending') || '[]'); a.push({ ...d, audios: [] }); localStorage.setItem('cons3d_pending', JSON.stringify(a)); } catch (e2) {} } }
+async function retryPending() {
+  if (!db) return; let a = []; try { a = JSON.parse(localStorage.getItem('cons3d_pending') || '[]'); } catch (e) {} if (!a.length) return;
+  const left = []; for (const d of a) { try { await set(push(ref(db, `apps/${APP_ID}/entregas`)), d); } catch (e) { left.push(d); } }
+  try { localStorage.setItem('cons3d_pending', JSON.stringify(left)); } catch (e) {} if (a.length > left.length) toast(`Se enviaron ${a.length - left.length} entrega(s) pendiente(s) a tu docente.`);
+}
+
+/* ===================== PANEL DOCENTE ===================== */
+let tpData = {}, tpUnsub = null, tpFilter = '';
+$('btnTeacher').addEventListener('click', () => { $('teacher').classList.remove('hidden'); if (auth && auth.currentUser) tpListen(); tpRender(); });
+$('tpOut').addEventListener('click', () => $('teacher').classList.add('hidden'));
+const fmt = v => (typeof v === 'number' ? v.toFixed(2) : '—');
+function tpRender() {
+  const B = $('tpBody');
+  if (!auth || !auth.currentUser) {
+    B.innerHTML = `<div class="tp-login"><h3 style="margin-bottom:10px">Ingreso docente</h3><label class="small">Correo institucional</label><input id="tpE" type="email" autocomplete="username" placeholder="Correo docente"><label class="small">Contraseña</label><input id="tpP" type="password" autocomplete="current-password"><button class="btn navy" id="tpGo" style="width:100%">Entrar</button><div id="tpErr" class="small" style="color:#c0413a;margin-top:8px"></div></div>`;
+    $('tpGo').addEventListener('click', async () => { if (!auth) { $('tpErr').textContent = 'Firebase no cargó. Revisa tu conexión.'; return; } try { await signInWithEmailAndPassword(auth, $('tpE').value.trim(), $('tpP').value); tpListen(); tpRender(); } catch (e) { $('tpErr').textContent = 'No se pudo ingresar: ' + (e.code || e.message); } });
+    $('tpP').addEventListener('keydown', e => { if (e.key === 'Enter') $('tpGo').click(); });
+    return;
+  }
+  const rows = Object.entries(tpData).map(([id, d]) => ({ id, ...d })).sort((a, b) => (b.ts || 0) - (a.ts || 0))
+    .filter(d => !tpFilter || norm([d.nombre, d.grupo, d.sala, d.paciente].join(' ')).includes(norm(tpFilter)));
+  B.innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:12px"><div class="row"><input id="tpF" placeholder="Filtrar por nombre, grupo, sala o paciente" value="${esc(tpFilter)}" style="padding:9px;border-radius:8px;border:1px solid #ccc;min-width:280px"><span class="small">${rows.length} entrega(s) · tiempo real</span></div><button class="btn ghost" id="tpLogout">Cerrar sesión</button></div>
+   <div style="overflow:auto"><table class="tt"><tr><th>Fecha</th><th>Estudiante</th><th>Grupo</th><th>Sala</th><th>Paciente</th><th>Modo</th><th>Amb.</th><th>Enc.</th><th>Rapport</th><th>Datos</th><th>Anam.</th><th>Total /4</th></tr>
+   ${rows.map(d => `<tr class="clk" data-id="${esc(d.id)}"><td>${esc(new Date(d.ts).toLocaleString('es-EC', { dateStyle: 'short', timeStyle: 'short' }))}</td><td><b>${esc(d.nombre)}</b></td><td>${esc(d.grupo)}</td><td>${esc(d.sala)}</td><td>${esc(d.consultorio)} · ${esc(d.paciente)}</td><td>${esc(d.modo)}${d.audios && d.audios.length ? ' 🎧' : ''}</td><td>${fmt(d.nota?.ambiente)}</td><td>${fmt(d.nota?.encuadre)}</td><td>${fmt(d.nota?.rapport)}</td><td>${fmt(d.nota?.datos)}</td><td>${fmt(d.nota?.anamnesis)}</td><td><b>${fmt(d.nota?.total)}</b></td></tr>`).join('')}</table></div><div id="tpDet"></div>`;
+  $('tpF').addEventListener('input', e => { tpFilter = e.target.value; const pos = e.target.selectionStart; tpRender(); const f = $('tpF'); f.focus(); f.setSelectionRange(pos, pos); });
+  $('tpLogout').addEventListener('click', async () => { await signOut(auth); if (tpUnsub) tpUnsub(); tpUnsub = null; tpData = {}; tpRender(); });
+  B.querySelectorAll('tr.clk').forEach(tr => tr.addEventListener('click', () => tpDetail(tr.dataset.id)));
+}
+function tpListen() { if (tpUnsub) return; tpUnsub = onValue(ref(db, `apps/${APP_ID}/entregas`), s => { tpData = s.val() || {}; const det = $('tpDet'); const open = det && det.dataset.id; tpRender(); if (open) tpDetail(open, true); }, e => { $('tpBody').innerHTML = `<div class="tp-login">Error de lectura: ${esc(e.message)}</div>`; }); }
+function tpDetail(id, quiet) {
+  const d = tpData[id]; const el = $('tpDet'); if (!d || !el) return; el.dataset.id = id;
+  const AMBN = Object.fromEntries(AMB.map(a => [a.id, a]));
+  el.innerHTML = `<div class="det"><div class="row" style="justify-content:space-between"><h2 style="font-size:20px">${esc(d.nombre)} · ${esc(d.paciente)} · ${fmt(d.nota?.total)}/4</h2><div class="row"><button class="btn ghost" id="tpClose">Cerrar</button><button class="btn ghost" id="tpDel" style="color:#c0413a;border-color:#c0413a">Borrar entrega</button></div></div>
+   <div class="small">${esc(d.grupo)} · Sala ${esc(d.sala)} · modo ${esc(d.modo)} · ${esc(d.minutos)} min · rapport final ${esc(d.rapportFinal)} · datos ${esc(d.datos)}</div>
+   <h3>Ambiente</h3>${Object.entries(d.ambiente || {}).map(([k, v]) => { const a = AMBN[k]; const o = a?.o.find(x => x[0] === v); return `<div class="tr-line">${o?.[2] ? '✅' : '❌'} <b>${esc(a?.q || k)}:</b> ${esc(o?.[1] || v)}</div>`; }).join('')}
+   <h3>Técnicas</h3><div class="tr-line">Abiertas ${d.tecnicas?.open ?? 0} · Cerradas ${d.tecnicas?.closed ?? 0} · Reflejos ${d.tecnicas?.refl ?? 0} · Parafraseos ${d.tecnicas?.para ?? 0} · Validaciones ${d.tecnicas?.val ?? 0} · Juicios ${d.tecnicas?.judg ?? 0} · Consejos ${d.tecnicas?.advice ?? 0} · Tecnicismos ${d.tecnicas?.jargon ?? 0}</div>
+   <h3>Encuadre</h3><div class="tr-line">${esc(d.encuadre)}</div><div class="small">${Object.keys(ENC_NAME).map(k => (d.encuadreOk && d.encuadreOk[k] ? '✓ ' : '✗ ') + ENC_NAME[k]).join(' · ')}</div>
+   ${d.audios && d.audios.length ? `<h3>Audios</h3>${d.audios.map(a => `<div class="tr-line"><b>${esc(a.l)}</b><br><audio controls preload="none" src="${fixAudio(a.d)}"></audio></div>`).join('')}` : ''}
+   <h3>Transcripción</h3>${(d.transcripcion || []).map(m => `<div class="tr-line"><b>${m.w === 'E' ? 'Estudiante' : m.w === 'P' ? 'Paciente' : 'Evento'}:</b> ${esc(m.t)}${m.g ? ` <span class="small">[${esc(m.g)}]</span>` : ''}</div>`).join('')}
+   <h3>Anamnesis</h3>${FIELDS.map(f => `<div class="tr-line"><b>${esc(f[1])}:</b><br>${esc((d.anamnesis || {})[f[0]] || '—')}</div>`).join('')}</div>`;
+  $('tpClose').addEventListener('click', () => { el.innerHTML = ''; el.dataset.id = ''; });
+  $('tpDel').addEventListener('click', async () => { if (!confirm('¿Borrar esta entrega definitivamente?')) return; try { el.dataset.id = ''; await remove(ref(db, `apps/${APP_ID}/entregas/${id}`)); } catch (e) { alert('No se pudo borrar: ' + e.message); } });
+  if (!quiet) el.scrollIntoView({ behavior: 'smooth' });
+}
+function fixAudio(d) { if (!d) return ''; const m = d.match(/^data:([^;,]+)[^,]*;base64,/); return m ? d.replace(/^data:[^,]*;base64,/, `data:${m[1]};base64,`) : d; }
+$('tpCsv').addEventListener('click', () => {
+  const rows = Object.values(tpData).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+  if (!rows.length) { toast('No hay entregas cargadas. Ingresa primero al panel.'); return; }
+  const head = ['fecha', 'nombre', 'grupo', 'sala', 'consultorio', 'paciente', 'modo', 'ambiente', 'encuadre', 'rapport', 'datos', 'anamnesis', 'total'];
+  const cell = v => `"${(typeof v === 'number' ? v.toFixed(2).replace('.', ',') : String(v ?? '')).replace(/"/g, '""')}"`;
+  const csv = [head.join(';')].concat(rows.map(d => [new Date(d.ts).toLocaleString('es-EC'), d.nombre, d.grupo, d.sala, d.consultorio, d.paciente, d.modo, d.nota?.ambiente, d.nota?.encuadre, d.nota?.rapport, d.nota?.datos, d.nota?.anamnesis, d.nota?.total].map(cell).join(';'))).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' })); a.download = 'consultorios3d_notas.csv'; a.click();
+});
+
+window.__game = { PATIENTS, analyze, rooms, get ctx() { return sessionCtx; }, startSession, setStep, doTurn };
+</script>
+</body>
+</html>
